@@ -1,0 +1,59 @@
+{
+  "checked_at": "2026-12-29T19:51:36.172126+00:00",
+  "problem_dir": "/mnt/w/pods/mathmining/problems/erdos-709",
+  "problem": 709,
+  "claim": "partial",
+  "bundle_sha256": "9be76644fe4a960f45df9f8193ad5a4766f7837fb4e26b3e67be2b4f645a1020",
+  "verdict": "PASS",
+  "checks": {
+    "circuit_breaker": {
+      "ok": true,
+      "detail": "clear"
+    },
+    "manifest_problem": {
+      "ok": true,
+      "detail": "Erdős #709"
+    },
+    "manifest_claim": {
+      "ok": true,
+      "detail": "partial"
+    },
+    "manifest_vmode": {
+      "ok": true,
+      "detail": "both"
+    },
+    "ai_disclosure": {
+      "ok": true,
+      "detail": "388 chars"
+    },
+    "literature_gate": {
+      "ok": true,
+      "detail": "GATE1_DECISION: PROCEED"
+    },
+    "submission_md": {
+      "ok": true,
+      "detail": "18365 chars, clean"
+    },
+    "mechanical_lean": {
+      "ok": true,
+      "detail": "check_lean.sh accepted Erdos709Upper.erdos_709_all_headline"
+    },
+    "mechanical_computational": {
+      "ok": true,
+      "detail": "self-test + verify passed: {\"verdict\": \"accepted\", \"positive_control_passed\": true, \"negative_controls_passed\": true, \"independent_recomputation\": true}"
+    },
+    "adversarial_blind_omp": {
+      "ok": true,
+      "detail": "PASS (0 open objections)"
+    },
+    "adversarial_blind_neon": {
+      "ok": true,
+      "detail": "PASS (0 open objections)"
+    },
+    "live_novelty": {
+      "ok": true,
+      "detail": "live page + 2026 registry checked (https://erdosproblemaday.com/problem/709): no blocking closure detected"
+    }
+  },
+  "failures": []
+}

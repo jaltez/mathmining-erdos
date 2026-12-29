@@ -1,0 +1,85 @@
+{
+  "verdict": "accepted",
+  "positive_control_passed": true,
+  "negative_controls_passed": true,
+  "independent_recomputation": true,
+  "self_test": {
+    "positive_controls": {
+      "dual_slope_valid": true,
+      "matching_2_3_len4": true
+    },
+    "negative_controls": {
+      "corrupted_dual_slope_rejected": true,
+      "impossible_matching_2_3_len3_rejected": true,
+      "false_sd_exponent_rejected": true
+    },
+    "positive_control_passed": true,
+    "negative_controls_passed": true
+  },
+  "verify": {
+    "R1": [
+      "-3",
+      "-1",
+      "0",
+      "1"
+    ],
+    "R2": [
+      "-9",
+      "-5",
+      "-3",
+      "-2",
+      "-1",
+      "0",
+      "1",
+      "3"
+    ],
+    "span_L2": 13,
+    "exponents": [
+      {
+        "k": 1,
+        "beta": "7/4",
+        "beta_float": 1.75,
+        "theta": "3/7",
+        "theta_float": 0.42857142857142855,
+        "log2_C_exact_or_ub": "3/2"
+      },
+      {
+        "k": 2,
+        "beta": "12/7",
+        "beta_float": 1.7142857142857142,
+        "theta": "5/12",
+        "theta_float": 0.4166666666666667,
+        "log2_C_exact_or_ub": "25/7"
+      },
+      {
+        "k": 3,
+        "beta": "41/24",
+        "beta_float": 1.7083333333333333,
+        "theta": "17/41",
+        "theta_float": 0.4146341463414634,
+        "log2_C_exact_or_ub": "59/8"
+      },
+      {
+        "k": 4,
+        "beta": "70/41",
+        "beta_float": 1.7073170731707317,
+        "theta": "29/70",
+        "theta_float": 0.4142857142857143,
+        "log2_C_exact_or_ub": "1347/82"
+      },
+      {
+        "k": 5,
+        "beta": "239/140",
+        "beta_float": 1.707142857142857,
+        "theta": "99/239",
+        "theta_float": 0.41422594142259417,
+        "log2_C_exact_or_ub": "9783/280"
+      }
+    ],
+    "exact_bound_k2": "f(n) <= 13 * ceil(2^(25/12) * n^(5/12)) <= 56 * n^(5/12) + 13",
+    "matching_checks": 42,
+    "sd_checks": 96,
+    "sd_check_mode": "exact_integer_powers",
+    "independent_recomputation": true
+  }
+}
