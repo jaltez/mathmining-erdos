@@ -1,0 +1,422 @@
+{
+  "problem": 153,
+  "verdict": "accepted",
+  "positive_control_passed": true,
+  "negative_controls_passed": true,
+  "independent_recomputation": true,
+  "self_test": {
+    "positive_controls": {
+      "certificate_exact": true,
+      "minimizer_n14_identities": true,
+      "final_chain_at_1e32": true,
+      "certificate_errors": []
+    },
+    "negative_controls": {
+      "corrupted_j_int_rejected": true,
+      "zero_weight_rejected": true,
+      "R_plus_1_rejected": true,
+      "infeasible_R_rejected": true,
+      "infeasible_C_26_rejected": true,
+      "non_sidon_rejected": true,
+      "threshold_1e16_rejected": true,
+      "wrong_fourth_root_rejected": true
+    },
+    "positive_control_passed": true,
+    "negative_controls_passed": true
+  },
+  "verify": {
+    "parsed_from_lean": {
+      "H_num_head": [
+        209,
+        139,
+        111,
+        95,
+        85,
+        77
+      ],
+      "j_int_head": [
+        21,
+        14,
+        11,
+        10,
+        9,
+        8
+      ],
+      "W_int_head": [
+        1100,
+        827,
+        721,
+        659
+      ],
+      "R_32_100": 146200,
+      "C_100": 2504,
+      "b_radii": [
+        27,
+        13,
+        4
+      ],
+      "b_thresholds": [
+        [
+          26,
+          4
+        ],
+        [
+          12,
+          4
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "p_idx_fold_62": true,
+      "n_threshold_exp": 32,
+      "final_C_num": 2504,
+      "final_R_div": 3200,
+      "final_K0": 436,
+      "final_linear_terms_present": true,
+      "final_target_num": 2502,
+      "split_13000": 13000
+    },
+    "certificate_exact": {
+      "K_10": [
+        4368,
+        1932,
+        1232,
+        900,
+        "..."
+      ],
+      "sum_H_num": 1990,
+      "R_32_100": 146200,
+      "R_over_3200_exact": "731/16",
+      "min_row_slack": "11600",
+      "max_test_quotient_over_R": 0.9990227602533818,
+      "C": "626/25",
+      "R_over_3200": "731/16",
+      "pointwise_gap_quad_checked_d_up_to": 3000
+    },
+    "spectral_cross_check_float": {
+      "lambda_max_float": 146057.16441828915,
+      "R": 146200,
+      "lambda_max_over_R": 0.9990230124369983,
+      "rayleigh_W_float": 146057.1275490444,
+      "schur_consistent": true
+    },
+    "hR_eq_r_identity_exact": true,
+    "final_chain_at_1e32": {
+      "n": 100000000000000000000000000000000,
+      "n_fourth_root_used": 100000000,
+      "herr1": "2193/8000000",
+      "herr2": "110700000000000000000000000000002309/12500000000000000000000000000000000000000000000000000000000000000",
+      "herr1_le_1pct": true,
+      "herr2_le_1pct": true,
+      "bound_ge_target": true,
+      "final_ge_25": true,
+      "Q_lower_bound_exact": "2502000000000000000000000000000000/100000000000000000000000000000001",
+      "Q_lower_bound_float": 25.02,
+      "ok": true
+    },
+    "concrete_sidon_sets": [
+      {
+        "name": "exact_minimizer_n14",
+        "n": 14,
+        "D": 129,
+        "Q_exact": "338/35",
+        "Q_float": 9.657143,
+        "cs_lower": 6.0956,
+        "shell_Q_lower": 2.8175,
+        "dyadic_Q_lower": 0.3764,
+        "sliding_L2_ratios": [
+          0.9333,
+          0.9375,
+          0.9575,
+          0.9474
+        ],
+        "PE_123": [
+          130,
+          125,
+          130
+        ],
+        "4PS_123": [
+          172,
+          168,
+          172
+        ],
+        "schur_quotient_float": 73323.556
+      },
+      {
+        "name": "erdos_turan_p17",
+        "n": 17,
+        "D": 545,
+        "Q_exact": "1844/17",
+        "Q_float": 108.470588,
+        "cs_lower": 51.0879,
+        "shell_Q_lower": 29.5723,
+        "dyadic_Q_lower": 4.3646,
+        "sliding_L2_ratios": [
+          0.9444,
+          0.8947,
+          0.4069,
+          0.7391
+        ],
+        "PE_123": [
+          86,
+          74,
+          104
+        ],
+        "4PS_123": [
+          104,
+          100,
+          104
+        ],
+        "schur_quotient_float": 80123.294
+      },
+      {
+        "name": "erdos_turan_p37",
+        "n": 37,
+        "D": 2665,
+        "Q_exact": "3292/19",
+        "Q_float": 173.263158,
+        "cs_lower": 57.5655,
+        "shell_Q_lower": 37.009,
+        "dyadic_Q_lower": 5.8569,
+        "sliding_L2_ratios": [
+          0.9737,
+          0.9487,
+          0.74,
+          0.4269
+        ],
+        "PE_123": [
+          532,
+          506,
+          524
+        ],
+        "4PS_123": [
+          532,
+          564,
+          524
+        ],
+        "schur_quotient_float": 123124.235
+      },
+      {
+        "name": "erdos_turan_p73",
+        "n": 73,
+        "D": 10513,
+        "Q_exact": "661466/2701",
+        "Q_float": 244.896705,
+        "cs_lower": 60.6213,
+        "shell_Q_lower": 45.0554,
+        "dyadic_Q_lower": 7.3138,
+        "sliding_L2_ratios": [
+          0.442,
+          0.9865,
+          0.9733,
+          0.7449
+        ],
+        "PE_123": [
+          1918,
+          2086,
+          2122
+        ],
+        "4PS_123": [
+          2016,
+          2180,
+          2168
+        ],
+        "schur_quotient_float": 136876.509
+      },
+      {
+        "name": "erdos_turan_p257",
+        "n": 257,
+        "D": 131585,
+        "Q_exact": "14976394/33153",
+        "Q_float": 451.73571,
+        "cs_lower": 63.0145,
+        "shell_Q_lower": 61.6596,
+        "dyadic_Q_lower": 10.1684,
+        "sliding_L2_ratios": [
+          0.4671,
+          0.9961,
+          0.9923,
+          0.7493
+        ],
+        "PE_123": [
+          27910,
+          28046,
+          28400
+        ],
+        "4PS_123": [
+          28304,
+          28540,
+          28400
+        ],
+        "schur_quotient_float": 139595.339
+      },
+      {
+        "name": "erdos_turan_p1009",
+        "n": 1009,
+        "D": 2034145,
+        "Q_exact": "82980962/101909",
+        "Q_float": 814.265296,
+        "cs_lower": 63.747,
+        "shell_Q_lower": 83.4397,
+        "dyadic_Q_lower": 11.9031,
+        "sliding_L2_ratios": [
+          0.7496,
+          0.999,
+          0.998,
+          0.4824
+        ],
+        "PE_123": [
+          433430,
+          433918,
+          436390
+        ],
+        "4PS_123": [
+          433912,
+          434980,
+          437368
+        ],
+        "schur_quotient_float": 139120.716
+      },
+      {
+        "name": "ruzsa_p17",
+        "n": 16,
+        "D": 251,
+        "Q_exact": "519/17",
+        "Q_float": 30.529412,
+        "cs_lower": 13.7257,
+        "shell_Q_lower": 10.0183,
+        "dyadic_Q_lower": 1.2269,
+        "sliding_L2_ratios": [
+          0.875,
+          0.9412,
+          0.9444,
+          0.9545
+        ],
+        "PE_123": [
+          142,
+          149,
+          140
+        ],
+        "4PS_123": [
+          184,
+          200,
+          184
+        ],
+        "schur_quotient_float": 58921.2
+      },
+      {
+        "name": "ruzsa_p37",
+        "n": 36,
+        "D": 1255,
+        "Q_exact": "2862/37",
+        "Q_float": 77.351351,
+        "cs_lower": 14.225,
+        "shell_Q_lower": 12.7062,
+        "dyadic_Q_lower": 1.5077,
+        "sliding_L2_ratios": [
+          0.9324,
+          0.973,
+          0.9737,
+          0.9796
+        ],
+        "PE_123": [
+          894,
+          903,
+          848
+        ],
+        "4PS_123": [
+          1004,
+          1016,
+          960
+        ],
+        "schur_quotient_float": 79297.684
+      },
+      {
+        "name": "ruzsa_p73",
+        "n": 72,
+        "D": 5165,
+        "Q_exact": "51469/1314",
+        "Q_float": 39.169711,
+        "cs_lower": 15.4566,
+        "shell_Q_lower": 8.0769,
+        "dyadic_Q_lower": 1.5216,
+        "sliding_L2_ratios": [
+          0.9009,
+          0.9863,
+          0.9865,
+          0.9897
+        ],
+        "PE_123": [
+          3074,
+          2997,
+          3038
+        ],
+        "4PS_123": [
+          3288,
+          3208,
+          3232
+        ],
+        "schur_quotient_float": 109350.407
+      },
+      {
+        "name": "ruzsa_p257",
+        "n": 256,
+        "D": 64363,
+        "Q_exact": "1072765/16448",
+        "Q_float": 65.221607,
+        "cs_lower": 15.313,
+        "shell_Q_lower": 13.6139,
+        "dyadic_Q_lower": 2.3418,
+        "sliding_L2_ratios": [
+          0.9828,
+          0.9961,
+          0.9961,
+          0.9971
+        ],
+        "PE_123": [
+          44374,
+          44459,
+          44176
+        ],
+        "4PS_123": [
+          45152,
+          45208,
+          44956
+        ],
+        "schur_quotient_float": 123766.565
+      },
+      {
+        "name": "ruzsa_p1013",
+        "n": 1012,
+        "D": 1022744,
+        "Q_exact": "22697143/256289",
+        "Q_float": 88.560738,
+        "cs_lower": 15.9248,
+        "shell_Q_lower": 18.3267,
+        "dyadic_Q_lower": 2.8075,
+        "sliding_L2_ratios": [
+          0.999,
+          0.999,
+          0.9861,
+          0.9993
+        ],
+        "PE_123": [
+          683902,
+          683407,
+          683012
+        ],
+        "4PS_123": [
+          686932,
+          686436,
+          686088
+        ],
+        "schur_quotient_float": 134352.292
+      }
+    ],
+    "note_small_n": "Q(A_14) = 338/35 < 25: the bound is asymptotic (n >= 10^32), as stated.",
+    "independent_recomputation": true,
+    "independent_method": "power-iteration lambda_max(M) <= R (float) + exact AM-GM test vectors + exact final-chain replay"
+  }
+}

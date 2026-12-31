@@ -1,0 +1,15 @@
+{
+  "checked_at": "2026-12-31T13:11:18.976373+00:00",
+  "verdict": "accepted",
+  "lean_exit_code": 0,
+  "upstream_module": "FormalConjectures.ErdosProblems.153 (google-deepmind/formal-conjectures)",
+  "formal_conjectures_dir": "/root/lts-lean/formal-conjectures",
+  "upstream_olean_present": true,
+  "bridge_file": "lean/UPSTREAM_BRIDGE_153.lean",
+  "axiom_audit_lines": [
+    "'Erdos153Upstream.isSidon_eq' depends on axioms: [propext]",
+    "'Erdos153Upstream.f_eq' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Erdos153.f' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "errors": []
+}
