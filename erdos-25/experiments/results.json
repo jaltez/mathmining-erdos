@@ -1,0 +1,127 @@
+{
+  "seed": 20261230,
+  "exact_cases": [
+    {
+      "label": "Q0=12 full dyadic",
+      "Q0": 12,
+      "Q_size": 7,
+      "lcm": 27720,
+      "delta": 0.5833333333333334,
+      "min_mu_observed": 0.49783549783549785,
+      "thm2_cs_bound": 0.36936492590297576,
+      "thm4_harmonic_bound": 0.006853341044628637,
+      "thm4_log_bound": 0.006102706111914042,
+      "all_moments_k1_to_4_dominated": true,
+      "all_thm2_hold": true,
+      "all_thm4_hold": true
+    },
+    {
+      "label": "Q0=16 full dyadic",
+      "Q0": 16,
+      "Q_size": 9,
+      "lcm": 720720,
+      "delta": 0.5625,
+      "min_mu_observed": 0.4698634698634699,
+      "thm2_cs_bound": 0.347063537757661,
+      "thm4_harmonic_bound": 0.005849445686006372,
+      "thm4_log_bound": 0.0052418623075508155,
+      "all_moments_k1_to_4_dominated": true,
+      "all_thm2_hold": true,
+      "all_thm4_hold": true
+    },
+    {
+      "label": "Q0=20 smooth dyadic",
+      "Q0": 20,
+      "Q_size": 7,
+      "lcm": 5040,
+      "delta": 0.35,
+      "min_mu_observed": 0.29523809523809524,
+      "thm2_cs_bound": 0.21308581988174366,
+      "thm4_harmonic_bound": 0.0021280722702649506,
+      "thm4_log_bound": 0.0019161068549745884,
+      "all_moments_k1_to_4_dominated": true,
+      "all_thm2_hold": true,
+      "all_thm4_hold": true
+    },
+    {
+      "label": "Q0=24 smooth dyadic",
+      "Q0": 24,
+      "Q_size": 8,
+      "lcm": 5040,
+      "delta": 0.3333333333333333,
+      "min_mu_observed": 0.2857142857142857,
+      "thm2_cs_bound": 0.1967759541788668,
+      "thm4_harmonic_bound": 0.0018391211230459172,
+      "thm4_log_bound": 0.001662124215346961,
+      "all_moments_k1_to_4_dominated": true,
+      "all_thm2_hold": true,
+      "all_thm4_hold": true
+    },
+    {
+      "label": "Q0=30 smooth dyadic",
+      "Q0": 30,
+      "Q_size": 9,
+      "lcm": 25200,
+      "delta": 0.3,
+      "min_mu_observed": 0.26285714285714284,
+      "thm2_cs_bound": 0.18229258544948035,
+      "thm4_harmonic_bound": 0.0014080145481480126,
+      "thm4_log_bound": 0.0012780612892838864,
+      "all_moments_k1_to_4_dominated": true,
+      "all_thm2_hold": true,
+      "all_thm4_hold": true
+    },
+    {
+      "label": "Q0=36 smooth dyadic",
+      "Q0": 36,
+      "Q_size": 10,
+      "lcm": 151200,
+      "delta": 0.2777777777777778,
+      "min_mu_observed": 0.24095238095238095,
+      "thm2_cs_bound": 0.16591141607552579,
+      "thm4_harmonic_bound": 0.0011552191828781409,
+      "thm4_log_bound": 0.0010521459448407842,
+      "all_moments_k1_to_4_dominated": true,
+      "all_thm2_hold": true,
+      "all_thm4_hold": true
+    }
+  ],
+  "large_thm3_checks": [
+    {
+      "Q0": 50,
+      "Q_size": 26,
+      "Qp_size": 26,
+      "T": 17.304635916651627,
+      "exact_sum_inv_lcm": 1.8020886656284212,
+      "thm3_upper_bound": 35.993642706635384,
+      "ratio_lhs_to_rhs": 0.05006685987067956
+    },
+    {
+      "Q0": 100,
+      "Q_size": 51,
+      "Qp_size": 51,
+      "T": 20.34265693192008,
+      "exact_sum_inv_lcm": 1.9852385807724506,
+      "thm3_upper_bound": 41.499020141116965,
+      "ratio_lhs_to_rhs": 0.04783820374605638
+    },
+    {
+      "Q0": 200,
+      "Q_size": 101,
+      "Qp_size": 101,
+      "T": 23.279330487609688,
+      "exact_sum_inv_lcm": 2.126769651718221,
+      "thm3_upper_bound": 47.02424758497157,
+      "ratio_lhs_to_rhs": 0.04522708519419061
+    },
+    {
+      "Q0": 500,
+      "Q_size": 251,
+      "Qp_size": 251,
+      "T": 27.06304155374709,
+      "exact_sum_inv_lcm": 2.3718045685194755,
+      "thm3_upper_bound": 54.34258743992416,
+      "ratio_lhs_to_rhs": 0.04364541109017877
+    }
+  ]
+}

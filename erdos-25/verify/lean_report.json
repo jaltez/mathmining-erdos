@@ -1,0 +1,12 @@
+{
+  "verdict": "accepted",
+  "reason": "ok",
+  "theorem": "Erdos25Footprint.erdos_25_all_headline",
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "error_lines": [],
+  "log_tail": "'Erdos25Footprint.erdos_25_all_headline' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
+}

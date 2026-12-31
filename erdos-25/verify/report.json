@@ -1,0 +1,123 @@
+{
+  "verdict": "accepted",
+  "positive_control_passed": true,
+  "negative_controls_passed": true,
+  "independent_recomputation": true,
+  "self_test": {
+    "positive_controls": {
+      "incoherent_dyadic_valid": true,
+      "crt_matches_direct_exact": true,
+      "moment_domination_holds": true,
+      "theorem4_harmonic_holds": true,
+      "delayed_sieve_bridge_exact": true
+    },
+    "negative_controls": {
+      "reversed_moment_domination_rejected": true,
+      "non_dyadic_modulus_rejected": true,
+      "false_divisor_cap_rejected": true,
+      "delayed_cutoff_violation_rejected": true
+    },
+    "positive_control_passed": true,
+    "negative_controls_passed": true
+  },
+  "verify": {
+    "families_checked": 15,
+    "total_assignments_checked": 105,
+    "total_genuinely_incoherent_assignments": 49,
+    "negative_residues_tested": true,
+    "arithmetic_mode": "exact_rational_Fraction",
+    "independent_methods": [
+      "direct_period_L_enumeration",
+      "iterated_CRT_moment_sum",
+      "euler_totient_gcd_identity"
+    ],
+    "experiment_crosscheck": "exact_Fraction_recomputed_4_large_thm3_and_6_exact_thm4_rows",
+    "independent_recomputation": true,
+    "samples": [
+      {
+        "label": "Q0=4 full",
+        "Q0": 4,
+        "card_Q": 3,
+        "card_Qp": 3,
+        "lcm_Q": 12,
+        "assignments_checked": 7,
+        "genuinely_incoherent_assignments": 2,
+        "min_mu_exact": "2/3",
+        "mu_zero_exact": "2/3",
+        "thm2_bound_Q": "169/300",
+        "thm3_bound": "27/800",
+        "thm4_harmonic_bound": "27/1600"
+      },
+      {
+        "label": "Q0=6 full",
+        "Q0": 6,
+        "card_Q": 4,
+        "card_Qp": 4,
+        "lcm_Q": 60,
+        "assignments_checked": 7,
+        "genuinely_incoherent_assignments": 2,
+        "min_mu_exact": "3/5",
+        "mu_zero_exact": "3/5",
+        "thm2_bound_Q": "1083/2300",
+        "thm3_bound": "10/441",
+        "thm4_harmonic_bound": "5/441"
+      },
+      {
+        "label": "Q0=8 full",
+        "Q0": 8,
+        "card_Q": 5,
+        "card_Qp": 5,
+        "lcm_Q": 840,
+        "assignments_checked": 7,
+        "genuinely_incoherent_assignments": 3,
+        "min_mu_exact": "19/35",
+        "mu_zero_exact": "19/35",
+        "thm2_bound_Q": "552049/1279320",
+        "thm3_bound": "875/48704",
+        "thm4_harmonic_bound": "875/97408"
+      },
+      {
+        "label": "Q0=8 evens",
+        "Q0": 8,
+        "card_Q": 3,
+        "card_Qp": 3,
+        "lcm_Q": 24,
+        "assignments_checked": 7,
+        "genuinely_incoherent_assignments": 4,
+        "min_mu_exact": "1/3",
+        "mu_zero_exact": "1/3",
+        "thm2_bound_Q": "169/600",
+        "thm3_bound": "315/48704",
+        "thm4_harmonic_bound": "315/97408"
+      },
+      {
+        "label": "Q0=10 full",
+        "Q0": 10,
+        "card_Q": 6,
+        "card_Qp": 6,
+        "lcm_Q": 2520,
+        "assignments_checked": 7,
+        "genuinely_incoherent_assignments": 3,
+        "min_mu_exact": "11/21",
+        "mu_zero_exact": "11/21",
+        "thm2_bound_Q": "4541161/11231640",
+        "thm3_bound": "567/36905",
+        "thm4_harmonic_bound": "567/73810"
+      },
+      {
+        "label": "Q0=10 composites",
+        "Q0": 10,
+        "card_Q": 4,
+        "card_Qp": 4,
+        "lcm_Q": 360,
+        "assignments_checked": 7,
+        "genuinely_incoherent_assignments": 4,
+        "min_mu_exact": "16/45",
+        "mu_zero_exact": "16/45",
+        "thm2_bound_Q": "32761/111960",
+        "thm3_bound": "252/36905",
+        "thm4_harmonic_bound": "126/36905"
+      }
+    ]
+  }
+}
