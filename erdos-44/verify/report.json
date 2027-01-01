@@ -1,0 +1,368 @@
+{
+  "problem": 44,
+  "verdict": "accepted",
+  "positive_control_passed": true,
+  "negative_controls_passed": true,
+  "independent_recomputation": true,
+  "self_test": {
+    "positive_controls": {
+      "bose_chowla": [
+        {
+          "p": 3,
+          "size": 3,
+          "max": 7,
+          "bound": 7,
+          "sidon": true
+        },
+        {
+          "p": 5,
+          "size": 5,
+          "max": 17,
+          "bound": 23,
+          "sidon": true
+        },
+        {
+          "p": 7,
+          "size": 7,
+          "max": 31,
+          "bound": 47,
+          "sidon": true
+        },
+        {
+          "p": 11,
+          "size": 11,
+          "max": 117,
+          "bound": 119,
+          "sidon": true
+        },
+        {
+          "p": 13,
+          "size": 13,
+          "max": 162,
+          "bound": 167,
+          "sidon": true
+        }
+      ],
+      "extension": {
+        "ok": true,
+        "N": 13,
+        "L": 10199,
+        "t": 10240,
+        "M": 20439,
+        "size_A": 5,
+        "size_S": 101,
+        "size_B": 81,
+        "size_union": 86,
+        "deleted": 20
+      },
+      "density_ineq": {
+        "holds": true,
+        "why": "8 eps^2 M^2 >= RHS^2 : True"
+      }
+    },
+    "negative_controls": {
+      "corrupted_bc_duplicate_rejected": true,
+      "non_sidon_prefix_rejected": true,
+      "undeleted_block_rejected": true,
+      "small_shift_rejected": true,
+      "too_small_density_budget_rejected": true,
+      "composite_bose_chowla_rejected": true
+    },
+    "positive_control_passed": true,
+    "negative_controls_passed": true
+  },
+  "verify": {
+    "independent_recomputation": true,
+    "independent_method": "from-scratch GF(p\u00b2) Bose\u2013Chowla construction + separated-block enumeration in stdlib Python + exact Fraction squaring for the final density inequality (no floating point in any decision)",
+    "checks": {
+      "lean_source_audit": {
+        "ok": true,
+        "forbidden_tokens": {
+          "sorry": false,
+          "admit": false,
+          "native_decide": false,
+          "axiom": false,
+          "unsafe": false
+        },
+        "facts": {
+          "main_theorem": true,
+          "namespace": true,
+          "bose_chowla_theorem": true,
+          "separated_lemma": true,
+          "card_budget": true,
+          "shift_constant": true,
+          "block_bound": true,
+          "bose_chowla_range": true,
+          "bertrand": true,
+          "isSidon_upstream_import": true
+        },
+        "path": "Erdos44.lean"
+      },
+      "bose_chowla_recomputed": [
+        {
+          "p": 3,
+          "size": 3,
+          "max": 7,
+          "bound": 7,
+          "sidon": true
+        },
+        {
+          "p": 5,
+          "size": 5,
+          "max": 17,
+          "bound": 23,
+          "sidon": true
+        },
+        {
+          "p": 7,
+          "size": 7,
+          "max": 31,
+          "bound": 47,
+          "sidon": true
+        },
+        {
+          "p": 11,
+          "size": 11,
+          "max": 117,
+          "bound": 119,
+          "sidon": true
+        },
+        {
+          "p": 13,
+          "size": 13,
+          "max": 162,
+          "bound": 167,
+          "sidon": true
+        },
+        {
+          "p": 17,
+          "size": 17,
+          "max": 279,
+          "bound": 287,
+          "sidon": true
+        },
+        {
+          "p": 19,
+          "size": 19,
+          "max": 351,
+          "bound": 359,
+          "sidon": true
+        },
+        {
+          "p": 23,
+          "size": 23,
+          "max": 438,
+          "bound": 527,
+          "sidon": true
+        },
+        {
+          "p": 29,
+          "size": 29,
+          "max": 829,
+          "bound": 839,
+          "sidon": true
+        },
+        {
+          "p": 31,
+          "size": 31,
+          "max": 935,
+          "bound": 959,
+          "sidon": true
+        },
+        {
+          "p": 83,
+          "size": 83,
+          "max": 6858,
+          "bound": 6887,
+          "sidon": true
+        },
+        {
+          "p": 101,
+          "size": 101,
+          "max": 10120,
+          "bound": 10199,
+          "sidon": true
+        },
+        {
+          "p": 257,
+          "size": 257,
+          "max": 65792,
+          "bound": 66047,
+          "sidon": true
+        }
+      ],
+      "separated_extension_recomputed": {
+        "alexeev_mixon__p101": {
+          "ok": true,
+          "N": 13,
+          "L": 10199,
+          "t": 10240,
+          "M": 20439,
+          "size_A": 5,
+          "size_S": 101,
+          "size_B": 81,
+          "size_union": 86,
+          "deleted": 20,
+          "forbidden_diffs": 10,
+          "forbidden_sums": 15
+        },
+        "alexeev_mixon__p257": {
+          "ok": true,
+          "N": 13,
+          "L": 66047,
+          "t": 66088,
+          "M": 132135,
+          "size_A": 5,
+          "size_S": 257,
+          "size_B": 237,
+          "size_union": 242,
+          "deleted": 20,
+          "forbidden_diffs": 10,
+          "forbidden_sums": 15
+        },
+        "singleton__p101": {
+          "ok": true,
+          "N": 1,
+          "L": 10199,
+          "t": 10204,
+          "M": 20403,
+          "size_A": 1,
+          "size_S": 101,
+          "size_B": 101,
+          "size_union": 102,
+          "deleted": 0,
+          "forbidden_diffs": 0,
+          "forbidden_sums": 1
+        },
+        "singleton__p257": {
+          "ok": true,
+          "N": 1,
+          "L": 66047,
+          "t": 66052,
+          "M": 132099,
+          "size_A": 1,
+          "size_S": 257,
+          "size_B": 257,
+          "size_union": 258,
+          "deleted": 0,
+          "forbidden_diffs": 0,
+          "forbidden_sums": 1
+        },
+        "pair__p101": {
+          "ok": true,
+          "N": 3,
+          "L": 10199,
+          "t": 10210,
+          "M": 20409,
+          "size_A": 2,
+          "size_S": 101,
+          "size_B": 99,
+          "size_union": 101,
+          "deleted": 2,
+          "forbidden_diffs": 1,
+          "forbidden_sums": 3
+        },
+        "pair__p257": {
+          "ok": true,
+          "N": 3,
+          "L": 66047,
+          "t": 66058,
+          "M": 132105,
+          "size_A": 2,
+          "size_S": 257,
+          "size_B": 255,
+          "size_union": 257,
+          "deleted": 2,
+          "forbidden_diffs": 1,
+          "forbidden_sums": 3
+        },
+        "greedy_8__p101": {
+          "ok": true,
+          "N": 45,
+          "L": 10199,
+          "t": 10336,
+          "M": 20535,
+          "size_A": 8,
+          "size_S": 101,
+          "size_B": 52,
+          "size_union": 60,
+          "deleted": 49,
+          "forbidden_diffs": 28,
+          "forbidden_sums": 36
+        },
+        "greedy_8__p257": {
+          "ok": true,
+          "N": 45,
+          "L": 66047,
+          "t": 66184,
+          "M": 132231,
+          "size_A": 8,
+          "size_S": 257,
+          "size_B": 205,
+          "size_union": 213,
+          "deleted": 52,
+          "forbidden_diffs": 28,
+          "forbidden_sums": 36
+        }
+      },
+      "witness_density_exact": {
+        "N": 1,
+        "A": [
+          1
+        ],
+        "p": 83,
+        "eps": "1/10",
+        "M": 13779,
+        "size_union": 84,
+        "K_proof_bound": 79,
+        "ineq_from_proof_bound": {
+          "holds": true,
+          "why": "8 eps^2 M^2 >= RHS^2 : True"
+        },
+        "ineq_from_actual_size": {
+          "holds": true,
+          "why": "linearized RHS <= 0"
+        },
+        "lean_hypothesis_p_gt_8N2_over_eps": true
+      },
+      "density_exact_prefix13_p101": {
+        "M": 20439,
+        "size_union": 86,
+        "eps": "1/8",
+        "holds": true,
+        "why": "8 eps^2 M^2 >= RHS^2 : True",
+        "density_float": 0.601546
+      },
+      "analytic_proof_chain_N13_p3001": {
+        "N": 13,
+        "p": 3001,
+        "eps": "1/2",
+        "M": 18012039,
+        "K": 2325,
+        "p_gt_8N2_over_eps": true,
+        "holds": true,
+        "why": "8 eps^2 M^2 >= RHS^2 : True"
+      },
+      "asymptotic_sanity": [
+        {
+          "p": 83,
+          "M": 13779,
+          "p_over_sqrt_M_approx": 0.707081,
+          "one_over_sqrt2": 0.707107
+        },
+        {
+          "p": 101,
+          "M": 20403,
+          "p_over_sqrt_M_approx": 0.707089,
+          "one_over_sqrt2": 0.707107
+        },
+        {
+          "p": 257,
+          "M": 132099,
+          "p_over_sqrt_M_approx": 0.707104,
+          "one_over_sqrt2": 0.707107
+        }
+      ]
+    }
+  }
+}

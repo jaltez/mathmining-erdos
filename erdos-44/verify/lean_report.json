@@ -1,0 +1,12 @@
+{
+  "verdict": "accepted",
+  "reason": "ok",
+  "theorem": "Erdos44Quantitative.erdos_44_one_div_sqrt_two",
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "error_lines": [],
+  "log_tail": "'Erdos44Quantitative.erdos_44_one_div_sqrt_two' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
+}

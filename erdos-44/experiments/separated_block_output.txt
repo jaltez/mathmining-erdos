@@ -1,0 +1,71 @@
+== Erdős–Turán sets ==
+p= 3  |E|=3  max=13  density=0.8321 (→1/sqrt2=0.7071)
+p= 5  |E|=5  max=41  density=0.7809 (→1/sqrt2=0.7071)
+p= 7  |E|=7  max=85  density=0.7593 (→1/sqrt2=0.7071)
+p=11  |E|=11  max=221  density=0.7399 (→1/sqrt2=0.7071)
+p=13  |E|=13  max=313  density=0.7348 (→1/sqrt2=0.7071)
+p=17  |E|=17  max=545  density=0.7282 (→1/sqrt2=0.7071)
+p=19  |E|=19  max=685  density=0.7260 (→1/sqrt2=0.7071)
+p=23  |E|=23  max=1013  density=0.7226 (→1/sqrt2=0.7071)
+p=29  |E|=29  max=1625  density=0.7194 (→1/sqrt2=0.7071)
+p=31  |E|=31  max=1861  density=0.7186 (→1/sqrt2=0.7071)
+
+== Singer sets ==
+q= 2  v=   7  |S|=3  density=|S|/sqrt(v)=1.1339
+q= 3  v=  13  |S|=4  density=|S|/sqrt(v)=1.1094
+q= 5  v=  31  |S|=6  density=|S|/sqrt(v)=1.0776
+q= 7  v=  57  |S|=8  density=|S|/sqrt(v)=1.0596
+q=11  v= 133  |S|=12  density=|S|/sqrt(v)=1.0405
+q=13  v= 183  |S|=14  density=|S|/sqrt(v)=1.0349
+q=17  v= 307  |S|=18  density=|S|/sqrt(v)=1.0273
+q=19  v= 381  |S|=20  density=|S|/sqrt(v)=1.0246
+q=23  v= 553  |S|=24  density=|S|/sqrt(v)=1.0206
+q=29  v= 871  |S|=30  density=|S|/sqrt(v)=1.0165
+q=31  v= 993  |S|=32  density=|S|/sqrt(v)=1.0155
+q=37  v=1407  |S|=38  density=|S|/sqrt(v)=1.0131
+q=41  v=1723  |S|=42  density=|S|/sqrt(v)=1.0118
+
+== Bose-Chowla sets ==
+p= 3  |B|=3  max=7  density=|B|/sqrt(p²-1)=1.0607
+p= 5  |B|=5  max=17  density=|B|/sqrt(p²-1)=1.0206
+p= 7  |B|=7  max=31  density=|B|/sqrt(p²-1)=1.0104
+p=11  |B|=11  max=117  density=|B|/sqrt(p²-1)=1.0042
+p=13  |B|=13  max=160  density=|B|/sqrt(p²-1)=1.0030
+p=17  |B|=17  max=282  density=|B|/sqrt(p²-1)=1.0017
+p=19  |B|=19  max=332  density=|B|/sqrt(p²-1)=1.0014
+p=23  |B|=23  max=512  density=|B|/sqrt(p²-1)=1.0009
+p=29  |B|=29  max=838  density=|B|/sqrt(p²-1)=1.0006
+p=31  |B|=31  max=954  density=|B|/sqrt(p²-1)=1.0005
+
+== separated-block extension (asymptotics: fixed seed, growing block) ==
+-- seed n14-minimizer: N=130, |A|=14
+   ET p=101    : |S|= 101 deleted=   1 |A∪B|= 114 M=   40533 density=0.5662
+   ET p=257    : |S|= 257 deleted=   0 |A∪B|= 271 M=  263301 density=0.5281
+   ET p=1009   : |S|=1009 deleted=   0 |A∪B|=1023 M= 4068421 density=0.5072
+   Singer q=29 : |S|=  30 deleted=  27 |A∪B|=  17 M=    1521 density=0.4359
+   Singer q=37 : |S|=  38 deleted=  33 |A∪B|=  19 M=    2765 density=0.3613
+   Singer q=41 : |S|=  42 deleted=  37 |A∪B|=  19 M=    3273 density=0.3321
+   BC p=101    : |S|= 101 deleted=  56 |A∪B|=  59 M=   20415 density=0.4129
+   BC p=257    : |S|= 257 deleted=  77 |A∪B|= 194 M=  130985 density=0.5360
+   BC p=1009   : |S|=1009 deleted=  89 |A∪B|= 934 M= 2035827 density=0.6546
+-- seed alexeev-mixon: N=13, |A|=5
+   ET p=101    : |S|= 101 deleted=   0 |A∪B|= 106 M=   40416 density=0.5273
+   ET p=257    : |S|= 257 deleted=   0 |A∪B|= 262 M=  263184 density=0.5107
+   ET p=1009   : |S|=1009 deleted=   0 |A∪B|=1014 M= 4068304 density=0.5027
+   Singer q=29 : |S|=  30 deleted=   9 |A∪B|=  26 M=    1650 density=0.6401
+   Singer q=37 : |S|=  38 deleted=   9 |A∪B|=  34 M=    2662 density=0.6590
+   Singer q=41 : |S|=  42 deleted=   9 |A∪B|=  38 M=    3284 density=0.6631
+   BC p=101    : |S|= 101 deleted=  10 |A∪B|=  96 M=   20298 density=0.6738
+   BC p=257    : |S|= 257 deleted=  10 |A∪B|= 252 M=  130868 density=0.6966
+   BC p=1009   : |S|=1009 deleted=  10 |A∪B|=1004 M= 2035710 density=0.7037
+-- seed obstruction A**: N=21, |A|=6
+   ET p=101    : |S|= 101 deleted=   0 |A∪B|= 107 M=   40424 density=0.5322
+   ET p=257    : |S|= 257 deleted=   0 |A∪B|= 263 M=  263192 density=0.5126
+   ET p=1009   : |S|=1009 deleted=   0 |A∪B|=1015 M= 4068312 density=0.5032
+   Singer q=29 : |S|=  30 deleted=  14 |A∪B|=  22 M=    1658 density=0.5403
+   Singer q=37 : |S|=  38 deleted=  13 |A∪B|=  31 M=    2656 density=0.6015
+   Singer q=41 : |S|=  42 deleted=  13 |A∪B|=  35 M=    3292 density=0.6100
+   BC p=101    : |S|= 101 deleted=  14 |A∪B|=  93 M=   20306 density=0.6526
+   BC p=257    : |S|= 257 deleted=  15 |A∪B|= 248 M=  130876 density=0.6855
+   BC p=1009   : |S|=1009 deleted=  15 |A∪B|=1000 M= 2035718 density=0.7009
+seed greedy-20 not Sidon, skipping
