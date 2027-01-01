@@ -1,0 +1,26 @@
+{
+  "what": "Gate-2 numerics for the step-kernel (Prieto) bound, Schur-tight value C(M) of the exact Lean inequality chain",
+  "method": "projected subgradient / Adam ascent on the concave objective C(H,sigma) = sigma + A - lambda_max(G+sigma J)/M with exact eigendecomposition; validated against the published M=32 certificate (Lean certifies 25.04, Schur-tight value of the same tables 25.09, re-optimised tables 25.10)",
+  "uniform": {
+    "32": {"C": 25.10099, "bands": [27, 14, 5]},
+    "64": {"C": 26.45343, "bands": [54, 28, 10]},
+    "128": {"C": 27.47906, "bands": [108, 56, 20]},
+    "256": {"C": 28.23467, "bands": [216, 112, 40]},
+    "512": {"C": 28.77805, "bands": [432, 224, 80]},
+    "increments_per_doubling": [1.35, 1.03, 0.76, 0.54],
+    "law": "C_inf - C(M) ~ M^-0.43; extrapolated C_inf ~ 30.3 (consistent with Prieto's continuous-kernel 30.14)"
+  },
+  "relative_width_endpoint_grid": {
+    "description": "uniform M in the middle, K geometric levels of relative width eps at each end replacing the first/last bin; weighted Schur test with omega_i = D/delta_i",
+    "M=32 eps=0.25 K=10": {"bins": 52, "C": 27.156},
+    "M=64 eps=0.25 K=6": {"bins": 76, "C": 27.49},
+    "M=64 eps=0.125 K=20": {"bins": 104, "C": 28.07},
+    "note": "deeper refinement values in quick_rel.py are under-converged (lower bounds); the first-bin loss removed by refinement is ~+1.5 at M=64"
+  },
+  "lean_decide_cost": {
+    "match_tables_128x128": "150 s",
+    "nested_if_tables_128x128": "26 s",
+    "nested_if_tables_256x256": "159 s",
+    "512x512_estimate": "~20 min"
+  }
+}

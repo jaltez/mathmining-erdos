@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-31T13:11:18.976373+00:00",
+  "checked_at": "2027-01-01T12:49:55.722940+00:00",
   "verdict": "accepted",
   "lean_exit_code": 0,
   "upstream_module": "FormalConjectures.ErdosProblems.153 (google-deepmind/formal-conjectures)",

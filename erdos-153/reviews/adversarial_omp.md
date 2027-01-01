@@ -50,6 +50,55 @@ Independent evidence gathered this session: full re-read of SUBMISSION.md, LITER
 All seven declared fixes are present, correct, and verified; no FATAL or MAJOR objection is raised or carried. All Round-1 objections remain resolved or downgraded to MINOR caveats (OBJ-7 closed by the hedge).
 
 ```text
+> (previous round, superseded below) OPEN_OBJECTIONS: 0
+> (previous round, superseded below) VERDICT: PASS
+```
+
+
+---
+
+# ROUND 3 (2027-01-01 upgrade, 256-bin kernel, `liminf f >= 28.19`)
+
+Reviewer seat: DeepSeek Flash (`omp`, blind, cold context). Scope: current artifacts only.
+
+All verification is complete. Composing the final referee report.
+
+---
+
+# Referee Report — `problems/erdos-153` (256-bin kernel, claimed `partial`: Lean 4 universal bound `liminf f ≥ 28.19`, explicit `|A| ≥ 10^36 ⇒ Q(A) ≥ 28.19`)
+
+## 1. What I verified myself (commands run, exact recomputations)
+
+**Statement fidelity (Mandate 1)**
+- `diff lean/UPSTREAM_153.lean /root/lts-lean/formal-conjectures/FormalConjectures/ErdosProblems/153.lean` → **identical**; both checkouts at `git rev-parse HEAD = 9097e2f9…` (also the `.oma` checkout used by my compile run). Upstream `IsSidon` confirmed at `FormalConjecturesForMathlib/Combinatorics/Basic.lean:68` (`∀ᵉ` form).
+- **Re-ran the bridge myself**: `FC_DIR_OVERRIDE=/root/lts-lean/formal-conjectures bash verify/check_upstream_bridge.sh /root/lts-lean/formal-conjectures` → `accepted`, exit 0, axioms `[propext]` / `[propext, Classical.choice, Quot.sound]`. The `rfl`-chain genuine `Erdos153.f` = verbatim copy = this file's `f` is intact.
+- Read the full Lean development's statements: `Q_eq_upstream_body` (ℕ-subtraction exactness, kernel-proven), `exists_sidon_of_card` (`{3^k}`, non-vacuous infimum — no `sInf ∅ = 0` path), thresholds `10^36` are plain numerals in both the explicit theorem and the asymptotic theorem; no degenerate-`n` or empty-infimum loophole. The headline bundle statement matches SUBMISSION's Theorems 1–4 verbatim.
+
+**Mechanical checker audit (Mandate 3/5)**
+- **My own compile of the current file**: `tools/check_lean.sh --file problems/erdos-153/lean/Erdos153.lean --theorem Erdos153Quantitative.erdos_153_all_headline --timeout 2400` → **`verdict: accepted`, `axioms: [propext, Classical.choice, Quot.sound]`, `error_lines: []`**, exit 0. Static hygiene (script + my grep): no `sorry`/`admit`/`native_decide`/`implemented_by`/`extern`/`axiom`/`unsafe`; only `maxHeartbeats`/`maxRecDepth` options.
+- **My own checker run**: `cd verify && python3 check.py` → **exit 0, `verdict: accepted`**, 4 positive + 11 negative controls all fired (incl. `threshold_1e16_rejected`, `wrong_fourth_root_rejected`, `infeasible_shift_rejected`). Confirmed by reading it: it parses the tables by evaluating the balanced `if` trees out of the Lean source, uses exact `Fraction` on every load-bearing path, floats only in the labeled power-iteration cross-check, and shares no code with `experiments/`.
+
+**Independent recomputation (Mandate 2)** — fresh code (`/tmp/referee_verify.py`), own if-tree parser, exact integer/Fraction arithmetic:
+- All `cert_*`: `H ≥ 450`, H/K antitone, `K ≥ 2000`, `100j² ≤ 2jH`, `|2h−200j| ≤ 100`, `W > 0` symmetric, `B ≤ 12`, **`8·ΣH = 168098·8 = 1344784 = 1232784 + 112000`**, all **256 Schur rows** exact with **min slack 141204** (matches SUBMISSION), M symmetric and positive.
+- **`pointwise_gap_quad` for ALL d ≥ 1**: exhaustive for d ≤ 120 (covers all p), plus the dominance argument (`max j = 60`, `2H_num/100 ≤ 119.04`, `min j ≥ 4` ⇒ both quadratic factors ≥ 0 for d ≥ 121) — so the checker's `d ≤ 3000` bound is not a gap.
+- `hR_eq_r` exact: `4/256·ΣH/100 − 1120/512 = ½·1232784/25600` (both sides `77049/32000·2`, equality exact); `κ`-coefficient zero; `112000 = 200·(220+2·116+3·36)`; band caps `Σ(l+1)(2R_l+4) ≤ 1120D/256 + 100` **exhaustive for D = 1…50000** with the Lean integer-division semantics.
+- Final chain at `n = 10^36` exact: `err₁ = 539343/400000000 ≤ 1/100`, `err₂ ≈ 7·10⁻⁶⁶·… ≤ 1/100`, `28.22 − errs ≥ 28.20`, `28.20·n/(n+1) ≥ 28.19` with exact slack; large-diam case `256/9 ≥ 2819/100` and the `hkey` polynomial nonneg at n = 2.
+- **Structural instances on a concrete Sidon set** (Erdős–Turán p=257, n=257, D=131585): tiling equality `Σ_r overlap(r, bin k) = D/256` for all 512 bins; `mIdx ≤ min(k, 511−k)` + H-antitone on every positive-overlap bin; instances of `hH_lower`, `hK_upper`, `hband`, and the full assembly inequality all hold exactly — confirming my reading of the definitions matches the intended mathematics.
+- Tables provenance: Lean tables = `experiments/schur_cert_256.json` (all entries incl. min_slack match) = `report.json` parsed heads; `gen_lean_256.py` read (mechanical regeneration; writes only to explicit `--out`; not executed to avoid overwriting). `M^{-0.43}` scaling: doubling increments `[1.35, 1.03, 0.76, 0.54]` → ratios 0.763/0.738/0.711 ≈ `2^{-0.43} = 0.742`; extrapolated C∞ ≈ 30.3 — **supported by the data and honestly labeled empirical**.
+
+**Honesty (Mandate on disclosure)**: `claim: partial` everywhere; no divergence claim; 28.19/28.22 explicitly positioned *below* Prieto 30.14 and mrm-vdb 30.58; `10^36` disclosed as non-optimal; no new mathematical idea claimed; AI contributions and reviewer identities disclosed.
+
+## 2. Objections
+
+- **OBJ-1 (MINOR)**: The cited `verify/lean_report.json` says **`rejected`** ("Unknown constant `erdos_153_all_headline`"), contradicting SUBMISSION's "accepted". Root cause visible in the artifact: it was produced (2027-01-01 13:25) with the *unqualified* theorem name, against the pre-13:22 file that contained a real `/10`-vs-`/100` slip in `hR_eq_r` (preserved in `verify/lean_full.log`). I re-ran the documented command (qualified name) on the current file → **accepted**. Substance is fine; the stale report must be regenerated before publication.
+- **OBJ-2 (MINOR)**: `verify/gate_report.json` (2026-12-31, `bundle_sha256 336a01…`) and **both adversarial reviews audit the 32-bin/25.04 bundle** (their quoted file SHA `75229a2c…` ≠ current `6bc24027…`; they describe `Q_ge_25…`, `R_32_100 = 146200`, threshold `10^32`, 3675 lines). They are **not evidence for the current 256-bin artifact**. The manifest discloses "Gate 5 not yet rerun" — honest, and my own audit above covers the current bundle end-to-end; still, the stale PASS artifacts should be regenerated/reviewed.
+- **OBJ-3 (MINOR)**: Stale doc text: `band_e4_lower_256` docstring says radii `(27,13,4)` (32-bin values; actual 220/116/36); comment on `erdos_153_upstream_universal_ge_2819` says "25 ≤ …"; `KERNEL_RESCALING.md` §2 optimum table (28.23 @ bands 216/112/40) differs from the implemented certificate (28.22 @ 220/116/36 — both certificate JSONs exist and the implemented one is correctly described in §6 and SUBMISSION). Zero effect on kernel-checked content.
+- **OBJ-4 (MINOR)**: External citations (Prieto 30.14, mrm-vdb 30.58, Davis–Codex 22.13, itsfinidi, Tsoukalas arXiv:2605.22763, ESS94) not re-verifiable from this offline environment. None is load-bearing — every cited constant is *stronger* than ours, so our strictly weaker claim is insulated; the phantom-citation flag (arXiv:2612.03871) and live-page checks rest on the earlier reviewer's network access, which I cannot re-verify.
+- **OBJ-5 (MINOR)**: The (hedged) "first fully machine-checked" novelty claim depends on the live problem-page state ("Solution in Lean: no"), verified by the prior reviewer but not re-verifiable here. Immaterial to correctness.
+
+No lemma assumes the conjecture or anything as strong; case split `D ≥ 2n²` / `D < 2n²` is exhaustive; every load-bearing constant, index shift, and inequality direction was independently recomputed; the finite→asymptotic step is a kernel-checked explicit threshold, not an extrapolation.
+
+```text
 OPEN_OBJECTIONS: 0
 VERDICT: PASS
 ```

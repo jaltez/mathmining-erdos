@@ -26,8 +26,8 @@ pure elementary finite sums. Every numerical certificate is checked by the Lean 
 
 ## Main results (all with `#print axioms ⊆ {propext, Classical.choice, Quot.sound}`)
 
-* `erdos_153_universal_ge_25_explicit` : every Sidon `A` with `|A| ≥ 10^32` satisfies `25 ≤ Q A`.
-* `erdos_153_universal_ge_25`           : `∀ᶠ n in atTop, 25 ≤ f n` (hence `liminf f ≥ 25`).
+* `erdos_153_universal_ge_2819_explicit` : every Sidon `A` with `|A| ≥ 10^36` satisfies `2819/100 ≤ Q A`.
+* `erdos_153_universal_ge_2819`           : `∀ᶠ n in atTop, 2819/100 ≤ f n` (hence `liminf f ≥ 28.19`, asymptotic constant 28.22).
 * `two_endpoint_shell_bound`            : exact finite-`n` two-endpoint shell inequality.
 * `dyadic_two_endpoint_bound`, `bounded_endpoint_density_log_lower`,
   `sqrt_log_endpoint_density_lower`     : `Ω(log n / M²)` (resp. `Ω(log log n)`) lower bounds
@@ -46,10 +46,12 @@ pure elementary finite sums. Every numerical certificate is checked by the Lean 
 * The 4-site lag correlation `P_E(h) ≤ 4 P_S(h)`, `h ≤ 3` (`four_site_lag_le`, Node 2.3), is the
   device of Tsoukalas et al. (arXiv:2605.22763, proof of Erdős #152), and the Schur-test
   combination (Nodes 2.4–2.5) is the method of J. S. Prieto (erdosproblemaday.com/submission/yxb9hh,
-  `liminf f ≥ 30.14`, prose + Python, no Lean) with a coarser 32-bin kernel; the constant `25.04`
-  certified here is therefore *weaker* than those prose bounds. The contribution of this file is
-  the first fully machine-checked (kernel-verified) universal lower bound for #153 and an explicit
-  finite-`n` threshold, not a new constant.
+  `liminf f ≥ 30.14`, prose + Python, no Lean) with a 256-bin step kernel; the constant `28.22`
+  certified here (headline `28.19` with the explicit threshold) is therefore *weaker* than those
+  prose bounds `30.14` and `30.58`; the step-kernel value converges to the continuous one like
+  `M^(-0.43)` (see `experiments/KERNEL_RESCALING.md`). The contribution of this file is a fully
+  machine-checked (kernel-verified) universal lower bound for #153 and an explicit finite-`n`
+  threshold, not a new constant.
 -/
 
 open scoped Pointwise Classical
@@ -1251,10 +1253,11 @@ theorem cauchy_schwarz_diam_lower {A : Finset ℕ} (hcard : 2 ≤ A.card) (hA : 
   rw [Q_eq_gapSqSum_div, div_le_div_iff₀ (mul_pos ht_pos ht1_pos) ht_pos]
   nlinarith
 
-/-- Whenever `D ≥ 2 * n^2` and `n ≥ 2`, Cauchy–Schwarz already yields `Q A ≥ 25`. -/
-lemma Q_ge_25_of_large_diam {A : Finset ℕ} (hcard : 2 ≤ A.card) (hA : IsSidon (A : Set ℕ))
+/-- Whenever `D ≥ 2 * n^2` and `n ≥ 2`, Cauchy–Schwarz already yields `Q A ≥ 28.19`
+(indeed `64 n^2 / (n+1)^2 ≥ 64 * 4 / 9 > 28.19`). -/
+lemma Q_ge_2819_of_large_diam {A : Finset ℕ} (hcard : 2 ≤ A.card) (hA : IsSidon (A : Set ℕ))
     (hlarge : 2 * A.card ^ 2 ≤ A.max' (Finset.card_pos.mp (by omega)) - A.min' (Finset.card_pos.mp (by omega))) :
-    (25 : ℝ) ≤ Q A := by
+    (2819 / 100 : ℝ) ≤ Q A := by
   have hcs := cauchy_schwarz_diam_lower hcard hA
   set hne := Finset.card_pos.mp (by omega : 0 < A.card)
   set D : ℝ := ((A.max' hne - A.min' hne : ℕ) : ℝ)
@@ -1269,14 +1272,15 @@ lemma Q_ge_25_of_large_diam {A : Finset ℕ} (hcard : 2 ≤ A.card) (hA : IsSido
     push_cast at hr; exact hr
   have ht_pos : 0 < t := by nlinarith
   have ht1_pos : 0 < t - 1 := by nlinarith
-  have h25 : (25 : ℝ) ≤ 4 * D ^ 2 / (t * (t - 1)) := by
+  have h25 : (2819 / 100 : ℝ) ≤ 4 * D ^ 2 / (t * (t - 1)) := by
     rw [le_div_iff₀ (mul_pos ht_pos ht1_pos)]
     have hD2 : 4 * (A.card : ℝ) ^ 4 ≤ D ^ 2 := by nlinarith
     have htt : t * (t - 1) ≤ ((A.card : ℝ) * ((A.card : ℝ) + 1) / 2) ^ 2 := by nlinarith
-    have hkey : 25 * ((A.card : ℝ) * ((A.card : ℝ) + 1) / 2) ^ 2 ≤ 16 * (A.card : ℝ) ^ 4 := by
-      have : 16 * (A.card : ℝ) ^ 4 - 25 * ((A.card : ℝ) * ((A.card : ℝ) + 1) / 2) ^ 2 =
-          (A.card : ℝ) ^ 2 * ((39 * (A.card : ℝ) ^ 2 - 50 * (A.card : ℝ) - 25) / 4) := by ring
-      nlinarith
+    have hkey : 2819 * ((A.card : ℝ) * ((A.card : ℝ) + 1) / 2) ^ 2 ≤ 1600 * (A.card : ℝ) ^ 4 := by
+      have : 1600 * (A.card : ℝ) ^ 4 - 2819 * ((A.card : ℝ) * ((A.card : ℝ) + 1) / 2) ^ 2 =
+          (A.card : ℝ) ^ 2 * ((3581 * (A.card : ℝ) ^ 2 - 5638 * (A.card : ℝ) - 2819) / 4) := by ring
+      have hprod : 0 ≤ (A.card : ℝ) * ((A.card : ℝ) - 2) := mul_nonneg (by linarith) (by linarith)
+      nlinarith [hprod]
     nlinarith
   exact h25.trans hcs
 
@@ -1467,66 +1471,66 @@ lemma sidon_interval_card_le {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) (u 
   rw [← hcard]
   exact sidon_diam_lower hSid hle
 
-/-- Bin index `bin32 D a = min 31 (32 * a / D)` in `Fin 32`. -/
-def bin32 (D a : ℕ) : Fin 32 := ⟨min 31 (32 * a / D), by omega⟩
+/-- Bin index `bin256 D a = min 255 (256 * a / D)` in `Fin 256`. -/
+def bin256 (D a : ℕ) : Fin 256 := ⟨min 255 (256 * a / D), by omega⟩
 
-/-- Exact integer cutpoint `cut32 D i`: satisfies `cut32 D i ≤ a ↔ i * D ≤ 32 * a` for `i < 32`. -/
-def cut32 (D i : ℕ) : ℕ := if i < 32 then (i * D + 31) / 32 else D + 1
+/-- Exact integer cutpoint `cut256 D i`: satisfies `cut256 D i ≤ a ↔ i * D ≤ 256 * a` for `i < 256`. -/
+def cut256 (D i : ℕ) : ℕ := if i < 256 then (i * D + 255) / 256 else D + 1
 
-lemma cut32_le_iff {D i a : ℕ} (hi : i < 32) :
-    cut32 D i ≤ a ↔ i * D ≤ 32 * a := by
-  simp only [cut32, if_pos hi]
+lemma cut256_le_iff {D i a : ℕ} (hi : i < 256) :
+    cut256 D i ≤ a ↔ i * D ≤ 256 * a := by
+  simp only [cut256, if_pos hi]
   omega
 
-lemma bin32_eq_iff {D a : ℕ} (hD : 0 < D) (ha : a ≤ D) (i : Fin 32) :
-    bin32 D a = i ↔ cut32 D i.1 ≤ a ∧ a < cut32 D (i.1 + 1) := by
+lemma bin256_eq_iff {D a : ℕ} (hD : 0 < D) (ha : a ≤ D) (i : Fin 256) :
+    bin256 D a = i ↔ cut256 D i.1 ≤ a ∧ a < cut256 D (i.1 + 1) := by
   constructor
   · intro h
-    have hv : min 31 (32 * a / D) = i.1 := congrArg Fin.val h
-    by_cases hi : i.1 < 31
-    · have hdiv : 32 * a / D = i.1 := by omega
-      have h1 : i.1 * D ≤ 32 * a := by
-        have := Nat.div_mul_le_self (32 * a) D; rw [hdiv] at this; exact this
-      have h2 : 32 * a < (i.1 + 1) * D := by
-        have := Nat.lt_div_mul_add hD (a := 32 * a); rw [hdiv] at this
+    have hv : min 255 (256 * a / D) = i.1 := congrArg Fin.val h
+    by_cases hi : i.1 < 255
+    · have hdiv : 256 * a / D = i.1 := by omega
+      have h1 : i.1 * D ≤ 256 * a := by
+        have := Nat.div_mul_le_self (256 * a) D; rw [hdiv] at this; exact this
+      have h2 : 256 * a < (i.1 + 1) * D := by
+        have := Nat.lt_div_mul_add hD (a := 256 * a); rw [hdiv] at this
         have : (i.1 + 1) * D = i.1 * D + D := by ring
         omega
-      rw [cut32_le_iff i.2]
+      rw [cut256_le_iff i.2]
       refine ⟨h1, ?_⟩
       by_contra hge; push Not at hge
-      rw [cut32_le_iff (by omega : i.1 + 1 < 32)] at hge; omega
-    · have hi31 : i.1 = 31 := by omega
-      have hge31 : 31 ≤ 32 * a / D := by omega
-      have h1 : 31 * D ≤ 32 * a := by
-        have := Nat.div_mul_le_self (32 * a) D
-        have : 31 * D ≤ (32 * a / D) * D := Nat.mul_le_mul_right D hge31
+      rw [cut256_le_iff (by omega : i.1 + 1 < 256)] at hge; omega
+    · have hi31 : i.1 = 255 := by omega
+      have hge31 : 255 ≤ 256 * a / D := by omega
+      have h1 : 255 * D ≤ 256 * a := by
+        have := Nat.div_mul_le_self (256 * a) D
+        have : 255 * D ≤ (256 * a / D) * D := Nat.mul_le_mul_right D hge31
         omega
-      rw [hi31, cut32_le_iff (by omega : 31 < 32)]
-      exact ⟨h1, by simp [cut32]; omega⟩
+      rw [hi31, cut256_le_iff (by omega : 255 < 256)]
+      exact ⟨h1, by simp [cut256]; omega⟩
   · rintro ⟨h1, h2⟩
     apply Fin.ext
-    change min 31 (32 * a / D) = i.1
-    rw [cut32_le_iff i.2] at h1
-    by_cases hi : i.1 < 31
-    · have h2' : ¬ cut32 D (i.1 + 1) ≤ a := by omega
-      rw [cut32_le_iff (by omega : i.1 + 1 < 32)] at h2'
-      have hge : i.1 ≤ 32 * a / D := (Nat.le_div_iff_mul_le hD).mpr h1
-      have hlt : 32 * a / D < i.1 + 1 := (Nat.div_lt_iff_lt_mul hD).mpr (by omega)
+    change min 255 (256 * a / D) = i.1
+    rw [cut256_le_iff i.2] at h1
+    by_cases hi : i.1 < 255
+    · have h2' : ¬ cut256 D (i.1 + 1) ≤ a := by omega
+      rw [cut256_le_iff (by omega : i.1 + 1 < 256)] at h2'
+      have hge : i.1 ≤ 256 * a / D := (Nat.le_div_iff_mul_le hD).mpr h1
+      have hlt : 256 * a / D < i.1 + 1 := (Nat.div_lt_iff_lt_mul hD).mpr (by omega)
       omega
-    · have hi31 : i.1 = 31 := by omega
-      have hge : 31 ≤ 32 * a / D := (Nat.le_div_iff_mul_le hD).mpr (by rw [← hi31]; exact h1)
+    · have hi31 : i.1 = 255 := by omega
+      have hge : 255 ≤ 256 * a / D := (Nat.le_div_iff_mul_le hD).mpr (by rw [← hi31]; exact h1)
       omega
 
-/-- Bin mass fraction `c32 A0 D i = |{a ∈ A0 | bin32 D a = i}| / |A0|`. -/
-noncomputable def c32 (A0 : Finset ℕ) (D : ℕ) (i : Fin 32) : ℝ :=
-  ((A0.filter (fun a => bin32 D a = i)).card : ℝ) / (A0.card : ℝ)
+/-- Bin mass fraction `c256 A0 D i = |{a ∈ A0 | bin256 D a = i}| / |A0|`. -/
+noncomputable def c256 (A0 : Finset ℕ) (D : ℕ) (i : Fin 256) : ℝ :=
+  ((A0.filter (fun a => bin256 D a = i)).card : ℝ) / (A0.card : ℝ)
 
-lemma sum_c32_eq_one {A0 : Finset ℕ} (hne : A0.Nonempty) (D : ℕ) :
-    ∑ i : Fin 32, c32 A0 D i = 1 := by
-  unfold c32
+lemma sum_c256_eq_one {A0 : Finset ℕ} (hne : A0.Nonempty) (D : ℕ) :
+    ∑ i : Fin 256, c256 A0 D i = 1 := by
+  unfold c256
   simp_rw [div_eq_mul_inv]
   rw [← Finset.sum_mul]
-  have hpart : ∑ i : Fin 32, (A0.filter (fun a => bin32 D a = i)).card = A0.card := by
+  have hpart : ∑ i : Fin 256, (A0.filter (fun a => bin256 D a = i)).card = A0.card := by
     rw [← Finset.card_biUnion]
     · congr 1; ext a; simp
     · intro i _ j _ hij
@@ -1534,19 +1538,19 @@ lemma sum_c32_eq_one {A0 : Finset ℕ} (hne : A0.Nonempty) (D : ℕ) :
       intro a ha1 ha2
       simp only [Finset.mem_filter] at ha1 ha2
       exact hij (ha1.2.symm.trans ha2.2)
-  have hpart_r : ∑ i : Fin 32, ((A0.filter (fun a => bin32 D a = i)).card : ℝ) = (A0.card : ℝ) := by
+  have hpart_r : ∑ i : Fin 256, ((A0.filter (fun a => bin256 D a = i)).card : ℝ) = (A0.card : ℝ) := by
     exact_mod_cast hpart
   rw [hpart_r]
   have hne0 : (A0.card : ℝ) ≠ 0 := by exact_mod_cast hne.card_pos.ne'
   exact mul_inv_cancel₀ hne0
 
-/-- Finite-`n` discrete `L^2` bound across the 32 bins (zero measure theory):
+/-- Finite-`n` discrete `L^2` bound across the 256 bins (zero measure theory):
 for `n ≥ 10000`, `D < 2 * n^2`, `A0 ⊆ [0, D]` Sidon of size `n`,
-`32 * ∑ i : Fin 32, (c32 A0 D i)^2 ≤ (D : ℝ) / n^2 + 600 / Real.sqrt (Real.sqrt n)`. -/
-lemma bin_l2_bound_32 {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D : ℕ}
+`256 * ∑ i : Fin 256, (c256 A0 D i)^2 ≤ (D : ℝ) / n^2 + 28000 / Real.sqrt (Real.sqrt n)`. -/
+lemma bin_l2_bound_256 {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D : ℕ}
     (hD : ∀ a ∈ A0, a ≤ D) (hn : 10000 ≤ A0.card) (hD_lt : D < 2 * A0.card ^ 2) :
-    32 * ∑ i : Fin 32, (c32 A0 D i) ^ 2 ≤
-      (D : ℝ) / (A0.card : ℝ) ^ 2 + 600 / Real.sqrt (Real.sqrt (A0.card : ℝ)) := by
+    256 * ∑ i : Fin 256, (c256 A0 D i) ^ 2 ≤
+      (D : ℝ) / (A0.card : ℝ) ^ 2 + 28000 / Real.sqrt (Real.sqrt (A0.card : ℝ)) := by
   let n := A0.card
   let s := Nat.sqrt n
   let L := n * s
@@ -1562,23 +1566,23 @@ lemma bin_l2_bound_32 {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D : ℕ}
   have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : 0 < n)
   have hL_pos_r : (0 : ℝ) < (L : ℝ) := by exact_mod_cast (by omega : 0 < L)
   have hsw := sliding_window_l2 hA hD hL_pos
-  -- Disjoint index sets J i = Ico (cut32 D i) (cut32 D (i+1)) ⊆ range (D + L)
+  -- Disjoint index sets J i = Ico (cut256 D i) (cut256 D (i+1)) ⊆ range (D + L)
   let w : ℕ → ℕ := fun j => (A0.filter (fun a => a ≤ j ∧ j < a + L)).card
-  let J : Fin 32 → Finset ℕ := fun i => Finset.Ico (cut32 D i.1) (cut32 D (i.1 + 1))
-  have hcut_mono : ∀ i ≤ 32, cut32 D i ≤ D + 1 := by
+  let J : Fin 256 → Finset ℕ := fun i => Finset.Ico (cut256 D i.1) (cut256 D (i.1 + 1))
+  have hcut_mono : ∀ i ≤ 256, cut256 D i ≤ D + 1 := by
     intro i hi
-    unfold cut32; split_ifs with h
-    · have : i * D ≤ 32 * D := Nat.mul_le_mul_right D (by omega)
+    unfold cut256; split_ifs with h
+    · have : i * D ≤ 256 * D := Nat.mul_le_mul_right D (by omega)
       omega
     · omega
-  have hcut_step : ∀ i < 32, cut32 D i ≤ cut32 D (i + 1) := by
+  have hcut_step : ∀ i < 256, cut256 D i ≤ cut256 D (i + 1) := by
     intro i hi
-    unfold cut32; split_ifs with h1 h2
+    unfold cut256; split_ifs with h1 h2
     · have : (i + 1) * D = i * D + D := by ring
       omega
-    · have : i * D ≤ 32 * D := Nat.mul_le_mul_right D (by omega)
+    · have : i * D ≤ 256 * D := Nat.mul_le_mul_right D (by omega)
       omega
-  have hJ_disj : Set.PairwiseDisjoint (Finset.univ : Finset (Fin 32)) J := by
+  have hJ_disj : Set.PairwiseDisjoint (Finset.univ : Finset (Fin 256)) J := by
     intro i _ j _ hij
     rw [Function.onFun, Finset.disjoint_left]
     intro x hx1 hx2
@@ -1586,9 +1590,9 @@ lemma bin_l2_bound_32 {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D : ℕ}
     have hlt_or : i.1 < j.1 ∨ j.1 < i.1 := by
       have : i.1 ≠ j.1 := fun h => hij (Fin.ext h)
       omega
-    have hmono_cut : ∀ a b, a ≤ b → b ≤ 32 → cut32 D a ≤ cut32 D b := by
+    have hmono_cut : ∀ a b, a ≤ b → b ≤ 256 → cut256 D a ≤ cut256 D b := by
       intro a b hab hb
-      have : ∀ d a, a + d = b → cut32 D a ≤ cut32 D b := by
+      have : ∀ d a, a + d = b → cut256 D a ≤ cut256 D b := by
         intro d
         induction d with
         | zero => intro a hd; simp at hd; rw [hd]
@@ -1610,44 +1614,44 @@ lemma bin_l2_bound_32 {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D : ℕ}
     omega
   -- Sum of w_j^2 over disjoint J i is ≤ L^2 + n*L
   have hsum_J_sq :
-      ∑ i : Fin 32, ∑ j ∈ J i, ((w j : ℝ) ^ 2) ≤ (L : ℝ) ^ 2 + (n : ℝ) * (L : ℝ) := by
-    have hnat : ∑ i : Fin 32, ∑ j ∈ J i, (w j) ^ 2 ≤ L * L + n * L := calc
-      ∑ i : Fin 32, ∑ j ∈ J i, (w j) ^ 2 = ∑ j ∈ Finset.univ.biUnion J, (w j) ^ 2 :=
+      ∑ i : Fin 256, ∑ j ∈ J i, ((w j : ℝ) ^ 2) ≤ (L : ℝ) ^ 2 + (n : ℝ) * (L : ℝ) := by
+    have hnat : ∑ i : Fin 256, ∑ j ∈ J i, (w j) ^ 2 ≤ L * L + n * L := calc
+      ∑ i : Fin 256, ∑ j ∈ J i, (w j) ^ 2 = ∑ j ∈ Finset.univ.biUnion J, (w j) ^ 2 :=
         (Finset.sum_biUnion hJ_disj).symm
       _ ≤ ∑ j ∈ Finset.range (D + L), (w j) ^ 2 := Finset.sum_le_sum_of_subset hJ_sub
       _ ≤ L * L + n * L := hsw
-    have hle_r : ((∑ i : Fin 32, ∑ j ∈ J i, (w j) ^ 2 : ℕ) : ℝ) ≤ ((L * L + n * L : ℕ) : ℝ) := by
+    have hle_r : ((∑ i : Fin 256, ∑ j ∈ J i, (w j) ^ 2 : ℕ) : ℝ) ≤ ((L * L + n * L : ℕ) : ℝ) := by
       exact_mod_cast hnat
     push_cast at hle_r
     simpa [sq] using hle_r
-  -- Per-bin border bound: define inner elements A_in i = {a ∈ A0 | bin32 D a = i ∧ a + L ≤ cut32 D (i+1)}
+  -- Per-bin border bound: define inner elements A_in i = {a ∈ A0 | bin256 D a = i ∧ a + L ≤ cut256 D (i+1)}
   -- Wait: every a ∈ A_in i appears in all L windows j ∈ [a, a + L) ⊆ J i!
-  let binSet : Fin 32 → Finset ℕ := fun i => A0.filter (fun a => bin32 D a = i)
-  let borderSet : Fin 32 → Finset ℕ := fun i =>
-    A0.filter (fun a => cut32 D (i.1 + 1) - L ≤ a ∧ a < cut32 D (i.1 + 1))
-  let innerSet : Fin 32 → Finset ℕ := fun i =>
-    (binSet i).filter (fun a => a + L ≤ cut32 D (i.1 + 1))
-  have hinner_card : ∀ i : Fin 32, (binSet i).card ≤ (innerSet i).card + (borderSet i).card := by
+  let binSet : Fin 256 → Finset ℕ := fun i => A0.filter (fun a => bin256 D a = i)
+  let borderSet : Fin 256 → Finset ℕ := fun i =>
+    A0.filter (fun a => cut256 D (i.1 + 1) - L ≤ a ∧ a < cut256 D (i.1 + 1))
+  let innerSet : Fin 256 → Finset ℕ := fun i =>
+    (binSet i).filter (fun a => a + L ≤ cut256 D (i.1 + 1))
+  have hinner_card : ∀ i : Fin 256, (binSet i).card ≤ (innerSet i).card + (borderSet i).card := by
     intro i
     have hsub : binSet i ⊆ innerSet i ∪ borderSet i := by
       intro a ha
       rw [Finset.mem_union]
-      by_cases hle : a + L ≤ cut32 D (i.1 + 1)
+      by_cases hle : a + L ≤ cut256 D (i.1 + 1)
       · exact Or.inl (Finset.mem_filter.mpr ⟨ha, hle⟩)
       · right
         have haA : a ∈ A0 := (Finset.mem_filter.mp ha).1
-        have hbin : bin32 D a = i := (Finset.mem_filter.mp ha).2
-        have hcut := (bin32_eq_iff hD_pos (hD a haA) i).mp hbin
+        have hbin : bin256 D a = i := (Finset.mem_filter.mp ha).2
+        have hcut := (bin256_eq_iff hD_pos (hD a haA) i).mp hbin
         exact Finset.mem_filter.mpr ⟨haA, by omega, hcut.2⟩
     exact (Finset.card_le_card hsub).trans (Finset.card_union_le _ _)
-  have hborder_bound : ∀ i : Fin 32, ((borderSet i).card : ℝ) ≤ 2 * Real.sqrt (L : ℝ) := by
+  have hborder_bound : ∀ i : Fin 256, ((borderSet i).card : ℝ) ≤ 2 * Real.sqrt (L : ℝ) := by
     intro i
-    have hk := sidon_interval_card_le hA (cut32 D (i.1 + 1) - L) L
-    have hsub : borderSet i ⊆ A0.filter (fun a => cut32 D (i.1 + 1) - L ≤ a ∧ a < (cut32 D (i.1 + 1) - L) + L) := by
+    have hk := sidon_interval_card_le hA (cut256 D (i.1 + 1) - L) L
+    have hsub : borderSet i ⊆ A0.filter (fun a => cut256 D (i.1 + 1) - L ≤ a ∧ a < (cut256 D (i.1 + 1) - L) + L) := by
       intro a ha
       simp only [borderSet, Finset.mem_filter] at ha ⊢
       exact ⟨ha.1, ha.2.1, by omega⟩
-    have hc : (borderSet i).card ≤ (A0.filter (fun a => cut32 D (i.1 + 1) - L ≤ a ∧ a < (cut32 D (i.1 + 1) - L) + L)).card :=
+    have hc : (borderSet i).card ≤ (A0.filter (fun a => cut256 D (i.1 + 1) - L ≤ a ∧ a < (cut256 D (i.1 + 1) - L) + L)).card :=
       Finset.card_le_card hsub
     have hprod : (borderSet i).card * ((borderSet i).card - 1) ≤ 2 * L := by
       calc (borderSet i).card * ((borderSet i).card - 1)
@@ -1671,7 +1675,7 @@ lemma bin_l2_bound_32 {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D : ℕ}
       have hsq_eq : Real.sqrt (L : ℝ) ^ 2 = (L : ℝ) := Real.sq_sqrt hL_pos_r.le
       nlinarith
   -- Sum of w_j over J i ≥ L * (innerSet i).card
-  have hsum_w_ge : ∀ i : Fin 32, L * (innerSet i).card ≤ ∑ j ∈ J i, w j := by
+  have hsum_w_ge : ∀ i : Fin 256, L * (innerSet i).card ≤ ∑ j ∈ J i, w j := by
     intro i
     have hexp : ∑ j ∈ J i, w j =
         ∑ a ∈ A0, ((J i).filter (fun j => a ≤ j ∧ j < a + L)).card := by
@@ -1688,7 +1692,7 @@ lemma bin_l2_bound_32 {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D : ℕ}
           have haA := (Finset.mem_filter.mp ha_bin).1
           have hbin := (Finset.mem_filter.mp ha_bin).2
           have hle_cut := (Finset.mem_filter.mp ha).2
-          have hcut := (bin32_eq_iff hD_pos (hD a haA) i).mp hbin
+          have hcut := (bin256_eq_iff hD_pos (hD a haA) i).mp hbin
           have hsub : Finset.Ico a (a + L) ⊆ (J i).filter (fun j => a ≤ j ∧ j < a + L) := by
             intro j hj
             simp only [J, Finset.mem_filter, Finset.mem_Ico] at hj ⊢
@@ -1699,27 +1703,27 @@ lemma bin_l2_bound_32 {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D : ℕ}
           apply Finset.sum_le_sum_of_subset
           intro a ha; exact (Finset.mem_filter.mp (Finset.mem_filter.mp ha).1).1
   -- Cauchy–Schwarz on each J i: (L * (innerSet i).card)^2 ≤ (J i).card * ∑ j ∈ J i, (w j)^2
-  have hJ_card_le : ∀ i : Fin 32, ((J i).card : ℝ) ≤ (D : ℝ) / 32 + 2 := by
+  have hJ_card_le : ∀ i : Fin 256, ((J i).card : ℝ) ≤ (D : ℝ) / 256 + 2 := by
     intro i
-    have hnat : (J i).card ≤ D / 32 + 2 := by
+    have hnat : (J i).card ≤ D / 256 + 2 := by
       dsimp only [J]; rw [Nat.card_Ico]
-      unfold cut32
+      unfold cut256
       have hi := i.2
       have hmul : (i.1 + 1) * D = i.1 * D + D := by ring
-      have h31 : i.1 = 31 → i.1 * D = 31 * D := fun h => by rw [h]
+      have h31 : i.1 = 255 → i.1 * D = 255 * D := fun h => by rw [h]
       split_ifs <;> omega
-    have h1 : ((J i).card : ℝ) ≤ ((D / 32 + 2 : ℕ) : ℝ) := by exact_mod_cast hnat
-    have h2 : ((D / 32 : ℕ) : ℝ) ≤ (D : ℝ) / 32 := by
-      have : (D / 32) * 32 ≤ D := Nat.div_mul_le_self D 32
-      have hr : ((D / 32 : ℕ) : ℝ) * 32 ≤ (D : ℝ) := by exact_mod_cast this
+    have h1 : ((J i).card : ℝ) ≤ ((D / 256 + 2 : ℕ) : ℝ) := by exact_mod_cast hnat
+    have h2 : ((D / 256 : ℕ) : ℝ) ≤ (D : ℝ) / 256 := by
+      have : (D / 256) * 256 ≤ D := Nat.div_mul_le_self D 256
+      have hr : ((D / 256 : ℕ) : ℝ) * 256 ≤ (D : ℝ) := by exact_mod_cast this
       linarith
     push_cast at h1; linarith
   have hinner_sq_sum :
-      (L : ℝ) ^ 2 * ∑ i : Fin 32, ((innerSet i).card : ℝ) ^ 2 ≤
-      ((D : ℝ) / 32 + 2) * ((L : ℝ) ^ 2 + (n : ℝ) * (L : ℝ)) := by
+      (L : ℝ) ^ 2 * ∑ i : Fin 256, ((innerSet i).card : ℝ) ^ 2 ≤
+      ((D : ℝ) / 256 + 2) * ((L : ℝ) ^ 2 + (n : ℝ) * (L : ℝ)) := by
     rw [Finset.mul_sum]
-    calc ∑ i : Fin 32, (L : ℝ) ^ 2 * ((innerSet i).card : ℝ) ^ 2
-        ≤ ∑ i : Fin 32, ((D : ℝ) / 32 + 2) * ∑ j ∈ J i, ((w j : ℝ) ^ 2) := by
+    calc ∑ i : Fin 256, (L : ℝ) ^ 2 * ((innerSet i).card : ℝ) ^ 2
+        ≤ ∑ i : Fin 256, ((D : ℝ) / 256 + 2) * ∑ j ∈ J i, ((w j : ℝ) ^ 2) := by
           apply Finset.sum_le_sum
           intro i _
           have hcs := sq_sum_le_card_mul_sum_sq (s := J i) (f := fun j => (w j : ℝ))
@@ -1732,16 +1736,16 @@ lemma bin_l2_bound_32 {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D : ℕ}
           calc (L : ℝ) ^ 2 * ((innerSet i).card : ℝ) ^ 2 = ((L : ℝ) * ((innerSet i).card : ℝ)) ^ 2 := by ring
             _ ≤ (∑ j ∈ J i, (w j : ℝ)) ^ 2 := hsq
             _ ≤ ((J i).card : ℝ) * ∑ j ∈ J i, ((w j : ℝ) ^ 2) := hcs
-            _ ≤ ((D : ℝ) / 32 + 2) * ∑ j ∈ J i, ((w j : ℝ) ^ 2) := mul_le_mul_of_nonneg_right hJc hsum_nn
-      _ = ((D : ℝ) / 32 + 2) * ∑ i : Fin 32, ∑ j ∈ J i, ((w j : ℝ) ^ 2) := (Finset.mul_sum _ _ _).symm
-      _ ≤ ((D : ℝ) / 32 + 2) * ((L : ℝ) ^ 2 + (n : ℝ) * (L : ℝ)) :=
+            _ ≤ ((D : ℝ) / 256 + 2) * ∑ j ∈ J i, ((w j : ℝ) ^ 2) := mul_le_mul_of_nonneg_right hJc hsum_nn
+      _ = ((D : ℝ) / 256 + 2) * ∑ i : Fin 256, ∑ j ∈ J i, ((w j : ℝ) ^ 2) := (Finset.mul_sum _ _ _).symm
+      _ ≤ ((D : ℝ) / 256 + 2) * ((L : ℝ) ^ 2 + (n : ℝ) * (L : ℝ)) :=
           mul_le_mul_of_nonneg_left hsum_J_sq (by positivity)
   -- Divide by L^2 * n^2 and bound c_i^2 via (inner_i / n + 2√L / n)^2
   let eps : ℝ := 2 * Real.sqrt (L : ℝ) / (n : ℝ)
   have heps_nn : 0 ≤ eps := by positivity
-  have hci_le : ∀ i : Fin 32, c32 A0 D i ≤ ((innerSet i).card : ℝ) / (n : ℝ) + eps := by
+  have hci_le : ∀ i : Fin 256, c256 A0 D i ≤ ((innerSet i).card : ℝ) / (n : ℝ) + eps := by
     intro i
-    unfold c32
+    unfold c256
     have h1 : ((binSet i).card : ℝ) ≤ ((innerSet i).card : ℝ) + ((borderSet i).card : ℝ) := by
       exact_mod_cast hinner_card i
     have h2 := hborder_bound i
@@ -1749,50 +1753,50 @@ lemma bin_l2_bound_32 {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D : ℕ}
     rw [← add_div]
     exact div_le_div_of_nonneg_right (by linarith) hn_pos.le
   have hsum_ci_sq :
-      ∑ i : Fin 32, (c32 A0 D i) ^ 2 ≤
-      ∑ i : Fin 32, (((innerSet i).card : ℝ) / (n : ℝ)) ^ 2 + 2 * eps + 32 * eps ^ 2 := by
-    have hterm : ∀ i : Fin 32, (c32 A0 D i) ^ 2 ≤
+      ∑ i : Fin 256, (c256 A0 D i) ^ 2 ≤
+      ∑ i : Fin 256, (((innerSet i).card : ℝ) / (n : ℝ)) ^ 2 + 2 * eps + 256 * eps ^ 2 := by
+    have hterm : ∀ i : Fin 256, (c256 A0 D i) ^ 2 ≤
         (((innerSet i).card : ℝ) / (n : ℝ)) ^ 2 + 2 * eps * (((innerSet i).card : ℝ) / (n : ℝ)) + eps ^ 2 := by
       intro i
-      have hci_nn : 0 ≤ c32 A0 D i := by unfold c32; positivity
+      have hci_nn : 0 ≤ c256 A0 D i := by unfold c256; positivity
       have hsq := pow_le_pow_left₀ hci_nn (hci_le i) 2
       linarith [hsq]
     have hsum1 := Finset.sum_le_sum (fun i (_ : i ∈ Finset.univ) => hterm i)
     rw [Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const,
         Finset.card_fin, nsmul_eq_mul] at hsum1
-    have hinner_sum_le : ∑ i : Fin 32, ((innerSet i).card : ℝ) / (n : ℝ) ≤ 1 := by
-      rw [← sum_c32_eq_one (Finset.card_pos.mp (show 0 < A0.card by omega)) D]
+    have hinner_sum_le : ∑ i : Fin 256, ((innerSet i).card : ℝ) / (n : ℝ) ≤ 1 := by
+      rw [← sum_c256_eq_one (Finset.card_pos.mp (show 0 < A0.card by omega)) D]
       apply Finset.sum_le_sum
       intro i _
-      unfold c32
+      unfold c256
       apply div_le_div_of_nonneg_right _ hn_pos.le
       exact_mod_cast Finset.card_le_card (Finset.filter_subset _ _)
     nlinarith
   have hinner_div :
-      32 * ∑ i : Fin 32, (((innerSet i).card : ℝ) / (n : ℝ)) ^ 2 ≤
-      ((D : ℝ) / (n : ℝ) ^ 2 + 64 / (n : ℝ) ^ 2) * (1 + (n : ℝ) / (L : ℝ)) := by
+      256 * ∑ i : Fin 256, (((innerSet i).card : ℝ) / (n : ℝ)) ^ 2 ≤
+      ((D : ℝ) / (n : ℝ) ^ 2 + 512 / (n : ℝ) ^ 2) * (1 + (n : ℝ) / (L : ℝ)) := by
     have hdiv_sum :
-        ∑ i : Fin 32, (((innerSet i).card : ℝ) / (n : ℝ)) ^ 2 =
-        (∑ i : Fin 32, ((innerSet i).card : ℝ) ^ 2) / (n : ℝ) ^ 2 := by
+        ∑ i : Fin 256, (((innerSet i).card : ℝ) / (n : ℝ)) ^ 2 =
+        (∑ i : Fin 256, ((innerSet i).card : ℝ) ^ 2) / (n : ℝ) ^ 2 := by
       simp_rw [div_pow, div_eq_mul_inv, ← Finset.sum_mul]
     rw [hdiv_sum]
     have hL2_pos : 0 < (L : ℝ) ^ 2 := sq_pos_of_pos hL_pos_r
     have hn2_pos : 0 < (n : ℝ) ^ 2 := sq_pos_of_pos hn_pos
     have hmul := hinner_sq_sum
     have hstep :
-        ∑ i : Fin 32, ((innerSet i).card : ℝ) ^ 2 ≤
-        ((D : ℝ) / 32 + 2) * (1 + (n : ℝ) / (L : ℝ)) := by
+        ∑ i : Fin 256, ((innerSet i).card : ℝ) ^ 2 ≤
+        ((D : ℝ) / 256 + 2) * (1 + (n : ℝ) / (L : ℝ)) := by
       rw [← mul_le_mul_iff_right₀ hL2_pos]
-      have hrhs : ((D : ℝ) / 32 + 2) * (1 + (n : ℝ) / (L : ℝ)) * (L : ℝ) ^ 2 =
-          ((D : ℝ) / 32 + 2) * ((L : ℝ) ^ 2 + (n : ℝ) * (L : ℝ)) := by
+      have hrhs : ((D : ℝ) / 256 + 2) * (1 + (n : ℝ) / (L : ℝ)) * (L : ℝ) ^ 2 =
+          ((D : ℝ) / 256 + 2) * ((L : ℝ) ^ 2 + (n : ℝ) * (L : ℝ)) := by
         have : (L : ℝ) ≠ 0 := ne_of_gt hL_pos_r
         field_simp
       linarith
-    calc 32 * ((∑ i : Fin 32, ((innerSet i).card : ℝ) ^ 2) / (n : ℝ) ^ 2)
-        ≤ 32 * (((D : ℝ) / 32 + 2) * (1 + (n : ℝ) / (L : ℝ)) / (n : ℝ) ^ 2) := by
+    calc 256 * ((∑ i : Fin 256, ((innerSet i).card : ℝ) ^ 2) / (n : ℝ) ^ 2)
+        ≤ 256 * (((D : ℝ) / 256 + 2) * (1 + (n : ℝ) / (L : ℝ)) / (n : ℝ) ^ 2) := by
           apply mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hstep hn2_pos.le) (by norm_num)
-      _ = ((D : ℝ) / (n : ℝ) ^ 2 + 64 / (n : ℝ) ^ 2) * (1 + (n : ℝ) / (L : ℝ)) := by ring
-  -- Now bound all error terms by 600 / √(√n) using n ≥ 10000 and D < 2 n^2
+      _ = ((D : ℝ) / (n : ℝ) ^ 2 + 512 / (n : ℝ) ^ 2) * (1 + (n : ℝ) / (L : ℝ)) := by ring
+  -- Now bound all error terms by 28000 / √(√n) using n ≥ 10000 and D < 2 n^2
   set q : ℝ := Real.sqrt (Real.sqrt (n : ℝ))
   have hsqn_ge : (100 : ℝ) ≤ Real.sqrt (n : ℝ) := by
     rw [Real.le_sqrt (by norm_num) hn_pos.le]; have : (10000 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
@@ -1844,10 +1848,10 @@ lemma bin_l2_bound_32 {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D : ℕ}
     have h1 : D ≤ 2 * n ^ 2 := le_of_lt hD_lt
     have hr : (D : ℝ) ≤ ((2 * n ^ 2 : ℕ) : ℝ) := by exact_mod_cast h1
     push_cast at hr; exact hr
-  have h64_n2 : 64 / (n : ℝ) ^ 2 ≤ 1 / q := by
+  have h512_n2 : 512 / (n : ℝ) ^ 2 ≤ 1 / q := by
     rw [div_le_div_iff₀ (sq_pos_of_pos hn_pos) hq_pos]
     have hq3 : (1000 : ℝ) ≤ q ^ 3 := by nlinarith [hq_ge]
-    have hq7 : 64 * q ≤ q ^ 4 * q ^ 4 := by
+    have hq7 : 512 * q ≤ q ^ 4 * q ^ 4 := by
       have hq4_ge : (10000 : ℝ) ≤ q ^ 4 := by nlinarith [hq3, hq_ge]
       have hq_le_q4 : q ≤ q ^ 4 := by nlinarith [hq3, hq_ge]
       nlinarith
@@ -1859,11 +1863,11 @@ lemma bin_l2_bound_32 {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D : ℕ}
     have h1 : eps ^ 2 ≤ (2 / q) ^ 2 := pow_le_pow_left₀ heps_nn heps_le 2
     linarith [show (2 / q) ^ 2 = 4 / q ^ 2 by ring]
   have h1_nn : 0 ≤ 1 / q := by positivity
-  have hterm1 : ((D : ℝ) / (n : ℝ) ^ 2 + 64 / (n : ℝ) ^ 2) * (1 + (n : ℝ) / (L : ℝ)) ≤
+  have hterm1 : ((D : ℝ) / (n : ℝ) ^ 2 + 512 / (n : ℝ) ^ 2) * (1 + (n : ℝ) / (L : ℝ)) ≤
       (D : ℝ) / (n : ℝ) ^ 2 + 5 / q := by
-    have h1 : (D : ℝ) / (n : ℝ) ^ 2 + 64 / (n : ℝ) ^ 2 ≤ (D : ℝ) / (n : ℝ) ^ 2 + 1 / q := by linarith
+    have h1 : (D : ℝ) / (n : ℝ) ^ 2 + 512 / (n : ℝ) ^ 2 ≤ (D : ℝ) / (n : ℝ) ^ 2 + 1 / q := by linarith
     have h2 : 1 + (n : ℝ) / (L : ℝ) ≤ 1 + 1 / q := by linarith
-    have h3 : ((D : ℝ) / (n : ℝ) ^ 2 + 64 / (n : ℝ) ^ 2) * (1 + (n : ℝ) / (L : ℝ)) ≤
+    have h3 : ((D : ℝ) / (n : ℝ) ^ 2 + 512 / (n : ℝ) ^ 2) * (1 + (n : ℝ) / (L : ℝ)) ≤
         ((D : ℝ) / (n : ℝ) ^ 2 + 1 / q) * (1 + 1 / q) :=
       mul_le_mul h1 h2 (by positivity) (by positivity)
     have hq_inv_le : 1 / q ≤ 1 := by rw [div_le_one hq_pos]; linarith
@@ -1874,10 +1878,10 @@ lemma bin_l2_bound_32 {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D : ℕ}
         (D : ℝ) / (n : ℝ) ^ 2 + ((D : ℝ) / (n : ℝ) ^ 2) * (1 / q) + 1 / q + (1 / q) * (1 / q) := by ring
     have h7 : 5 / q = 5 * (1 / q) := by ring
     rw [h7]; linarith [h3, h4, h5, h6]
-  have hcomb : 32 * ∑ i : Fin 32, (c32 A0 D i) ^ 2 ≤
-      32 * ∑ i : Fin 32, (((innerSet i).card : ℝ) / (n : ℝ)) ^ 2 + 64 * eps + 1024 * eps ^ 2 := by
+  have hcomb : 256 * ∑ i : Fin 256, (c256 A0 D i) ^ 2 ≤
+      256 * ∑ i : Fin 256, (((innerSet i).card : ℝ) / (n : ℝ)) ^ 2 + 512 * eps + 65536 * eps ^ 2 := by
     linarith
-  have h600 : 5 / q + 64 * eps + 1024 * eps ^ 2 ≤ 600 / q := by
+  have h600 : 5 / q + 512 * eps + 65536 * eps ^ 2 ≤ 28000 / q := by
     have hw : 1 / q ≤ 1 / 10 := by
       rw [div_le_div_iff₀ hq_pos (by norm_num)]; linarith
     have e1 : eps ≤ 2 * (1 / q) := by
@@ -1885,7 +1889,7 @@ lemma bin_l2_bound_32 {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D : ℕ}
     have e2 : eps ^ 2 ≤ (2 * (1 / q)) ^ 2 := pow_le_pow_left₀ heps_nn e1 2
     have e3 : (1 / q) * (1 / q) ≤ (1 / q) * (1 / 10) := mul_le_mul_of_nonneg_left hw h1_nn
     have c5 : 5 / q = 5 * (1 / q) := by ring
-    have c600 : 600 / q = 600 * (1 / q) := by ring
+    have c600 : 28000 / q = 28000 * (1 / q) := by ring
     rw [c5, c600]
     nlinarith [e1, e2, e3]
   linarith
@@ -2195,21 +2199,21 @@ lemma window_Y_falling_fact {A0 : Finset ℕ} {D : ℕ} (hD : ∀ a ∈ A0, a �
   push_cast at e1 e2 e3
   rw [e1, e2, e3, one_mul]
 
-/-- Difference band indicator weight `B_int i j ∈ {0, 4, 8, 12}` for radii `(27, 13, 4)`. -/
-def B_int (i j : Fin 32) : ℕ :=
+/-- Difference band indicator weight `B_int i j ∈ {0, 4, 8, 12}` for radii `(220, 116, 36)`. -/
+def B_int (i j : Fin 256) : ℕ :=
   let d := if i.1 ≤ j.1 then j.1 - i.1 else i.1 - j.1
-  (if d ≤ 26 then 4 else 0) + (if d ≤ 12 then 4 else 0) + (if d ≤ 3 then 4 else 0)
+  (if d ≤ 219 then 4 else 0) + (if d ≤ 115 then 4 else 0) + (if d ≤ 35 then 4 else 0)
 
-/-- Exact 4-site integer band lower bound on `e4` for the 32-bin grid with radii `(27, 13, 4)`. -/
-lemma band_e4_lower_32 {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D : ℕ}
+/-- Exact 4-site integer band lower bound on `e4` for the 256-bin grid with radii `(220, 116, 36)`. -/
+lemma band_e4_lower_256 {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D : ℕ}
     (h0 : 0 ∈ A0) (hD_mem : D ∈ A0) (hD : ∀ a ∈ A0, a ≤ D) (hD_pos : 0 < D) :
     let S := A0 + A0
     (1 / 2 : ℝ) *
-      (∑ i : Fin 32, ∑ j : Fin 32,
-        (B_int i j : ℝ) * ((A0.filter (fun a => bin32 D a = i)).card : ℝ) *
-          ((A0.filter (fun a => bin32 D a = j)).card : ℝ) -
+      (∑ i : Fin 256, ∑ j : Fin 256,
+        (B_int i j : ℝ) * ((A0.filter (fun a => bin256 D a = i)).card : ℝ) *
+          ((A0.filter (fun a => bin256 D a = j)).card : ℝ) -
         12 * (A0.card : ℝ) -
-        (130 * (D : ℝ) / 32 + 100)) ≤
+        (1120 * (D : ℝ) / 256 + 100)) ≤
       ∑ r ∈ Finset.range (S.card - 1),
         if h : r + 1 < S.card then
           (e4 (sortedVal S ⟨r + 1, h⟩ - sortedVal S ⟨r, Nat.lt_of_succ_lt h⟩) : ℝ)
@@ -2229,11 +2233,11 @@ lemma band_e4_lower_32 {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D : ℕ}
     have hl2 : P_E A0 2 ≤ 4 * P_S S 2 := four_site_lag_le hA
     have hl3 : P_E A0 3 ≤ 4 * P_S S 3 := four_site_lag_le hA
     omega
-  -- Falling factorial lower bound: for each l ∈ {1, 2, 3} and radius R_l = k_l * D / 32 + 5 (capped at D):
+  -- Falling factorial lower bound: for each l ∈ {1, 2, 3} and radius R_l = k_l * D / 256 + 5 (capped at D):
   -- Y(u)*(Y(u)-1) ≥ 2 * ∑_{l=1}^3 ((Y(u) : ℤ) - l) * 1_{u ∈ [-R_l - 3, R_l]}
-  let R1 : ℤ := min (D : ℤ) ((27 * D / 32 + 5 : ℕ) : ℤ)
-  let R2 : ℤ := min (D : ℤ) ((13 * D / 32 + 5 : ℕ) : ℤ)
-  let R3 : ℤ := min (D : ℤ) ((4 * D / 32 + 5 : ℕ) : ℤ)
+  let R1 : ℤ := min (D : ℤ) ((220 * D / 256 + 5 : ℕ) : ℤ)
+  let R2 : ℤ := min (D : ℤ) ((116 * D / 256 + 5 : ℕ) : ℤ)
+  let R3 : ℤ := min (D : ℤ) ((36 * D / 256 + 5 : ℕ) : ℤ)
   let U := Finset.Icc (-(D : ℤ) - 3) (D : ℤ)
   let U1 := Finset.Icc (-R1 - 3) R1
   let U2 := Finset.Icc (-R2 - 3) R2
@@ -2269,16 +2273,16 @@ lemma band_e4_lower_32 {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D : ℕ}
     exact Finset.sum_le_sum (fun u _ => hff_pt (winY A0 u) (u ∈ U1) (u ∈ U2) (u ∈ U3))
   -- Lower bound ∑_{u ∈ U_l} winY A0 u ≥ 4 * #{(a,b) ∈ A0^2 | a ≠ b ∧ |bin a - bin b| ≤ k_l - 1}
   have hwin_band : ∀ (k : ℕ) (hk : 1 ≤ k) (Rk : ℤ),
-      Rk = min (D : ℤ) ((k * D / 32 + 5 : ℕ) : ℤ) →
+      Rk = min (D : ℤ) ((k * D / 256 + 5 : ℕ) : ℤ) →
       4 * (((A0 ×ˢ A0).filter (fun p => p.1 ≠ p.2 ∧
-        (if (bin32 D p.1).1 ≤ (bin32 D p.2).1 then (bin32 D p.2).1 - (bin32 D p.1).1
-         else (bin32 D p.1).1 - (bin32 D p.2).1) ≤ k - 1)).card : ℤ) ≤
+        (if (bin256 D p.1).1 ≤ (bin256 D p.2).1 then (bin256 D p.2).1 - (bin256 D p.1).1
+         else (bin256 D p.1).1 - (bin256 D p.2).1) ≤ k - 1)).card : ℤ) ≤
       ∑ u ∈ Finset.Icc (-Rk - 3) Rk, (winY A0 u : ℤ) := by
     intro k hk Rk hRk
     let Vk := Finset.Icc (-Rk - 3) Rk
     let Pairs := (A0 ×ˢ A0).filter (fun p => p.1 ≠ p.2 ∧
-      (if (bin32 D p.1).1 ≤ (bin32 D p.2).1 then (bin32 D p.2).1 - (bin32 D p.1).1
-       else (bin32 D p.1).1 - (bin32 D p.2).1) ≤ k - 1)
+      (if (bin256 D p.1).1 ≤ (bin256 D p.2).1 then (bin256 D p.2).1 - (bin256 D p.1).1
+       else (bin256 D p.1).1 - (bin256 D p.2).1) ≤ k - 1)
     let Ek := (diffSet A0).filter (fun d => -Rk ≤ d ∧ d ≤ Rk)
     -- Every p ∈ Pairs maps injectively (by Sidon!) into Ek
     have hinj : Set.InjOn (fun p : ℕ × ℕ => (p.1 : ℤ) - (p.2 : ℤ)) (Pairs : Set (ℕ × ℕ)) := by
@@ -2294,29 +2298,29 @@ lemma band_e4_lower_32 {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D : ℕ}
       simp only [Pairs, Finset.mem_filter, Finset.mem_product] at hp
       simp only [Ek, Finset.mem_filter, diffSet, Finset.mem_image, Finset.mem_product]
       refine ⟨⟨p, ⟨hp.1, hp.2.1⟩, rfl⟩, ?_⟩
-      -- Bound |(p.1 : ℤ) - (p.2 : ℤ)| ≤ min D (k * D / 32 + 5)
+      -- Bound |(p.1 : ℤ) - (p.2 : ℤ)| ≤ min D (k * D / 256 + 5)
       have haD := hD p.1 hp.1.1
       have hbD := hD p.2 hp.1.2
-      have hba := (bin32_eq_iff hD_pos haD (bin32 D p.1)).mp rfl
-      have hbb := (bin32_eq_iff hD_pos hbD (bin32 D p.2)).mp rfl
-      set ia := (bin32 D p.1).1
-      set ib := (bin32 D p.2).1
-      have hia : ia * D ≤ 32 * p.1 := (cut32_le_iff (bin32 D p.1).2).mp hba.1
-      have hib : ib * D ≤ 32 * p.2 := (cut32_le_iff (bin32 D p.2).2).mp hbb.1
-      have hia_hi : 32 * p.1 ≤ (ia + 1) * D := by
-        by_cases h31 : ia < 31
-        · have hnot : ¬ cut32 D (ia + 1) ≤ p.1 := by omega
-          rw [cut32_le_iff (by omega : ia + 1 < 32)] at hnot; omega
-        · have : ia = 31 := by have := (bin32 D p.1).2; omega
+      have hba := (bin256_eq_iff hD_pos haD (bin256 D p.1)).mp rfl
+      have hbb := (bin256_eq_iff hD_pos hbD (bin256 D p.2)).mp rfl
+      set ia := (bin256 D p.1).1
+      set ib := (bin256 D p.2).1
+      have hia : ia * D ≤ 256 * p.1 := (cut256_le_iff (bin256 D p.1).2).mp hba.1
+      have hib : ib * D ≤ 256 * p.2 := (cut256_le_iff (bin256 D p.2).2).mp hbb.1
+      have hia_hi : 256 * p.1 ≤ (ia + 1) * D := by
+        by_cases h31 : ia < 255
+        · have hnot : ¬ cut256 D (ia + 1) ≤ p.1 := by omega
+          rw [cut256_le_iff (by omega : ia + 1 < 256)] at hnot; omega
+        · have : ia = 255 := by have := (bin256 D p.1).2; omega
           rw [this]; omega
-      have hib_hi : 32 * p.2 ≤ (ib + 1) * D := by
-        by_cases h31 : ib < 31
-        · have hnot : ¬ cut32 D (ib + 1) ≤ p.2 := by omega
-          rw [cut32_le_iff (by omega : ib + 1 < 32)] at hnot; omega
-        · have : ib = 31 := by have := (bin32 D p.2).2; omega
+      have hib_hi : 256 * p.2 ≤ (ib + 1) * D := by
+        by_cases h31 : ib < 255
+        · have hnot : ¬ cut256 D (ib + 1) ≤ p.2 := by omega
+          rw [cut256_le_iff (by omega : ib + 1 < 256)] at hnot; omega
+        · have : ib = 255 := by have := (bin256 D p.2).2; omega
           rw [this]; omega
       have hdiff_idx : (if ia ≤ ib then ib - ia else ia - ib) ≤ k - 1 := hp.2.2
-      have h32_bound : 32 * (if p.1 ≤ p.2 then p.2 - p.1 else p.1 - p.2) ≤ k * D := by
+      have h32_bound : 256 * (if p.1 ≤ p.2 then p.2 - p.1 else p.1 - p.2) ≤ k * D := by
         by_cases h1 : p.1 ≤ p.2
         · rw [if_pos h1]
           have hib_ge_ia : ia ≤ ib ∨ ib < ia := le_or_gt ia ib
@@ -2326,7 +2330,7 @@ lemma band_e4_lower_32 {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D : ℕ}
             have hmul_eq : (ib + 1 - ia) * D + ia * D = (ib + 1) * D := by
               rw [← Nat.add_mul]; congr 1; omega
             omega
-          · have : 32 * p.2 ≤ (ib + 1) * D := hib_hi
+          · have : 256 * p.2 ≤ (ib + 1) * D := hib_hi
             have : (ib + 1) * D ≤ ia * D := Nat.mul_le_mul_right D (by omega)
             omega
         · rw [if_neg h1]
@@ -2343,8 +2347,8 @@ lemma band_e4_lower_32 {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D : ℕ}
             omega
           · have : (ia + 1) * D ≤ ib * D := Nat.mul_le_mul_right D (by omega)
             omega
-      have habs_le : (if p.1 ≤ p.2 then p.2 - p.1 else p.1 - p.2) ≤ k * D / 32 :=
-        (Nat.le_div_iff_mul_le (by norm_num : 0 < 32)).mpr (by rw [mul_comm]; exact h32_bound)
+      have habs_le : (if p.1 ≤ p.2 then p.2 - p.1 else p.1 - p.2) ≤ k * D / 256 :=
+        (Nat.le_div_iff_mul_le (by norm_num : 0 < 256)).mpr (by rw [mul_comm]; exact h32_bound)
       rw [hRk]
       split_ifs at habs_le <;> omega
     have hP_le_Ek : Pairs.card ≤ Ek.card := Finset.card_le_card_of_injOn _ hmap hinj
@@ -2375,17 +2379,17 @@ lemma band_e4_lower_32 {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D : ℕ}
     push_cast at hz; exact hz
   -- Rewrite Pairs.card + diagonal ≥ ∑_{|i-j| ≤ k-1} bin_i * bin_j - n
   have hpairs_ge : ∀ (k : ℕ) (hk : 1 ≤ k),
-      (∑ i : Fin 32, ∑ j : Fin 32,
+      (∑ i : Fin 256, ∑ j : Fin 256,
         if (if i.1 ≤ j.1 then j.1 - i.1 else i.1 - j.1) ≤ k - 1 then
-          (A0.filter (fun a => bin32 D a = i)).card * (A0.filter (fun a => bin32 D a = j)).card
+          (A0.filter (fun a => bin256 D a = i)).card * (A0.filter (fun a => bin256 D a = j)).card
         else 0) ≤
       ((A0 ×ˢ A0).filter (fun p => p.1 ≠ p.2 ∧
-        (if (bin32 D p.1).1 ≤ (bin32 D p.2).1 then (bin32 D p.2).1 - (bin32 D p.1).1
-         else (bin32 D p.1).1 - (bin32 D p.2).1) ≤ k - 1)).card + A0.card := by
+        (if (bin256 D p.1).1 ≤ (bin256 D p.2).1 then (bin256 D p.2).1 - (bin256 D p.1).1
+         else (bin256 D p.1).1 - (bin256 D p.2).1) ≤ k - 1)).card + A0.card := by
     intro k _
     let P_all := (A0 ×ˢ A0).filter (fun p =>
-      (if (bin32 D p.1).1 ≤ (bin32 D p.2).1 then (bin32 D p.2).1 - (bin32 D p.1).1
-       else (bin32 D p.1).1 - (bin32 D p.2).1) ≤ k - 1)
+      (if (bin256 D p.1).1 ≤ (bin256 D p.2).1 then (bin256 D p.2).1 - (bin256 D p.1).1
+       else (bin256 D p.1).1 - (bin256 D p.2).1) ≤ k - 1)
     let P_ne := P_all.filter (fun p => p.1 ≠ p.2)
     let P_eq := P_all.filter (fun p => p.1 = p.2)
     have hP_eq_le : P_eq.card ≤ A0.card := by
@@ -2403,17 +2407,17 @@ lemma band_e4_lower_32 {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D : ℕ}
         _ ≤ P_ne.card + P_eq.card := Finset.card_union_le _ _
         _ ≤ P_ne.card + A0.card := Nat.add_le_add_left hP_eq_le _
     have hP_ne_eq : P_ne = (A0 ×ˢ A0).filter (fun p => p.1 ≠ p.2 ∧
-        (if (bin32 D p.1).1 ≤ (bin32 D p.2).1 then (bin32 D p.2).1 - (bin32 D p.1).1
-         else (bin32 D p.1).1 - (bin32 D p.2).1) ≤ k - 1) := by
+        (if (bin256 D p.1).1 ≤ (bin256 D p.2).1 then (bin256 D p.2).1 - (bin256 D p.1).1
+         else (bin256 D p.1).1 - (bin256 D p.2).1) ≤ k - 1) := by
       ext p; simp only [P_ne, P_all, Finset.mem_filter]; tauto
     have hP_all_eq : P_all.card =
-        ∑ i : Fin 32, ∑ j : Fin 32,
+        ∑ i : Fin 256, ∑ j : Fin 256,
           if (if i.1 ≤ j.1 then j.1 - i.1 else i.1 - j.1) ≤ k - 1 then
-            (A0.filter (fun a => bin32 D a = i)).card * (A0.filter (fun a => bin32 D a = j)).card
+            (A0.filter (fun a => bin256 D a = i)).card * (A0.filter (fun a => bin256 D a = j)).card
           else 0 := by
-      -- Partition P_all by (bin32 D p.1, bin32 D p.2)
+      -- Partition P_all by (bin256 D p.1, bin256 D p.2)
       have h1 : P_all.card =
-          ∑ ij : Fin 32 × Fin 32, (P_all.filter (fun p => bin32 D p.1 = ij.1 ∧ bin32 D p.2 = ij.2)).card := by
+          ∑ ij : Fin 256 × Fin 256, (P_all.filter (fun p => bin256 D p.1 = ij.1 ∧ bin256 D p.2 = ij.2)).card := by
         rw [← Finset.card_biUnion]
         · congr 1; ext p; simp
         · intro x _ y _ hxy; rw [Function.onFun, Finset.disjoint_left]; intro p h1 h2
@@ -2424,8 +2428,8 @@ lemma band_e4_lower_32 {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D : ℕ}
       apply Finset.sum_congr rfl; intro j _
       by_cases hcond : (if i.1 ≤ j.1 then j.1 - i.1 else i.1 - j.1) ≤ k - 1
       · rw [if_pos hcond]
-        have hEq : P_all.filter (fun p => bin32 D p.1 = i ∧ bin32 D p.2 = j) =
-            (A0.filter (fun a => bin32 D a = i)) ×ˢ (A0.filter (fun a => bin32 D a = j)) := by
+        have hEq : P_all.filter (fun p => bin256 D p.1 = i ∧ bin256 D p.2 = j) =
+            (A0.filter (fun a => bin256 D a = i)) ×ˢ (A0.filter (fun a => bin256 D a = j)) := by
           ext ⟨a, b⟩
           simp only [P_all, Finset.mem_filter, Finset.mem_product]
           constructor
@@ -2433,29 +2437,29 @@ lemma band_e4_lower_32 {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D : ℕ}
           · rintro ⟨⟨ha, hbi⟩, ⟨hb, hbj⟩⟩; refine ⟨⟨⟨ha, hb⟩, ?_⟩, hbi, hbj⟩; rwa [hbi, hbj]
         rw [hEq, Finset.card_product]
       · rw [if_neg hcond]
-        have hEq : P_all.filter (fun p => bin32 D p.1 = i ∧ bin32 D p.2 = j) = ∅ := by
+        have hEq : P_all.filter (fun p => bin256 D p.1 = i ∧ bin256 D p.2 = j) = ∅ := by
           ext ⟨a, b⟩; simp only [P_all, Finset.mem_filter, Finset.notMem_empty, iff_false]
           rintro ⟨⟨_, hc⟩, hbi, hbj⟩; rw [hbi, hbj] at hc; exact hcond hc
         rw [hEq, Finset.card_empty]
     rw [← hP_all_eq, ← hP_ne_eq]; exact hP_all_le
-  -- Combine all 3 bands k = 27, 13, 4
-  have hb1 := hwin_band 27 (by omega) R1 rfl
-  have hb2 := hwin_band 13 (by omega) R2 rfl
-  have hb3 := hwin_band 4 (by omega) R3 rfl
-  have hp1 := hpairs_ge 27 (by omega)
-  have hp2 := hpairs_ge 13 (by omega)
-  have hp3 := hpairs_ge 4 (by omega)
-  -- Bound U_l.card = 2*R_l + 4 ≤ 2 * (k_l * D / 32) + 14
+  -- Combine all 3 bands k = 220, 116, 4
+  have hb1 := hwin_band 220 (by omega) R1 rfl
+  have hb2 := hwin_band 116 (by omega) R2 rfl
+  have hb3 := hwin_band 36 (by omega) R3 rfl
+  have hp1 := hpairs_ge 220 (by omega)
+  have hp2 := hpairs_ge 116 (by omega)
+  have hp3 := hpairs_ge 36 (by omega)
+  -- Bound U_l.card = 2*R_l + 4 ≤ 2 * (k_l * D / 256) + 14
   have hcard_U : ∀ (R : ℤ), 0 ≤ R → ((Finset.Icc (-R - 3) R).card : ℤ) = 2 * R + 4 := by
     intro R hR; rw [Int.card_Icc]; omega
   have hR1_nn : 0 ≤ R1 := by dsimp [R1]; omega
   have hR2_nn : 0 ≤ R2 := by dsimp [R2]; omega
   have hR3_nn : 0 ≤ R3 := by dsimp [R3]; omega
-  have hU1_card : (U1.card : ℤ) ≤ 2 * ((27 * D / 32 : ℕ) : ℤ) + 14 := by
+  have hU1_card : (U1.card : ℤ) ≤ 2 * ((220 * D / 256 : ℕ) : ℤ) + 14 := by
     have := hcard_U R1 hR1_nn; dsimp [U1, R1] at this ⊢; omega
-  have hU2_card : (U2.card : ℤ) ≤ 2 * ((13 * D / 32 : ℕ) : ℤ) + 14 := by
+  have hU2_card : (U2.card : ℤ) ≤ 2 * ((116 * D / 256 : ℕ) : ℤ) + 14 := by
     have := hcard_U R2 hR2_nn; dsimp [U2, R2] at this ⊢; omega
-  have hU3_card : (U3.card : ℤ) ≤ 2 * ((4 * D / 32 : ℕ) : ℤ) + 14 := by
+  have hU3_card : (U3.card : ℤ) ≤ 2 * ((36 * D / 256 : ℕ) : ℤ) + 14 := by
     have := hcard_U R3 hR3_nn; dsimp [U3, R3] at this ⊢; omega
   -- Convert chain to ℝ and finish by linear arithmetic
   have hchain_r :
@@ -2485,20 +2489,20 @@ lemma band_e4_lower_32 {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D : ℕ}
     exact hr
   -- Rewrite ∑_i ∑_j B_int i j * c_i * c_j = 4 * (sum1 + sum2 + sum3)
   have hB_split :
-      ∑ i : Fin 32, ∑ j : Fin 32,
-        (B_int i j : ℝ) * ((A0.filter (fun a => bin32 D a = i)).card : ℝ) *
-          ((A0.filter (fun a => bin32 D a = j)).card : ℝ) =
-      4 * (((∑ i : Fin 32, ∑ j : Fin 32,
-              if (if i.1 ≤ j.1 then j.1 - i.1 else i.1 - j.1) ≤ 26 then
-                (A0.filter (fun a => bin32 D a = i)).card * (A0.filter (fun a => bin32 D a = j)).card
+      ∑ i : Fin 256, ∑ j : Fin 256,
+        (B_int i j : ℝ) * ((A0.filter (fun a => bin256 D a = i)).card : ℝ) *
+          ((A0.filter (fun a => bin256 D a = j)).card : ℝ) =
+      4 * (((∑ i : Fin 256, ∑ j : Fin 256,
+              if (if i.1 ≤ j.1 then j.1 - i.1 else i.1 - j.1) ≤ 219 then
+                (A0.filter (fun a => bin256 D a = i)).card * (A0.filter (fun a => bin256 D a = j)).card
               else 0 : ℕ) : ℝ) +
-           ((∑ i : Fin 32, ∑ j : Fin 32,
-              if (if i.1 ≤ j.1 then j.1 - i.1 else i.1 - j.1) ≤ 12 then
-                (A0.filter (fun a => bin32 D a = i)).card * (A0.filter (fun a => bin32 D a = j)).card
+           ((∑ i : Fin 256, ∑ j : Fin 256,
+              if (if i.1 ≤ j.1 then j.1 - i.1 else i.1 - j.1) ≤ 115 then
+                (A0.filter (fun a => bin256 D a = i)).card * (A0.filter (fun a => bin256 D a = j)).card
               else 0 : ℕ) : ℝ) +
-           ((∑ i : Fin 32, ∑ j : Fin 32,
-              if (if i.1 ≤ j.1 then j.1 - i.1 else i.1 - j.1) ≤ 3 then
-                (A0.filter (fun a => bin32 D a = i)).card * (A0.filter (fun a => bin32 D a = j)).card
+           ((∑ i : Fin 256, ∑ j : Fin 256,
+              if (if i.1 ≤ j.1 then j.1 - i.1 else i.1 - j.1) ≤ 35 then
+                (A0.filter (fun a => bin256 D a = i)).card * (A0.filter (fun a => bin256 D a = j)).card
               else 0 : ℕ) : ℝ)) := by
     push_cast
     simp only [← Finset.sum_add_distrib, Finset.mul_sum]
@@ -2507,11 +2511,11 @@ lemma band_e4_lower_32 {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D : ℕ}
     unfold B_int
     dsimp only
     split_ifs <;> push_cast <;> ring
-  have hdiv32_le : ∀ k : ℕ, ((k * D / 32 : ℕ) : ℝ) ≤ (k : ℝ) * (D : ℝ) / 32 := by
+  have hdiv256_le : ∀ k : ℕ, ((k * D / 256 : ℕ) : ℝ) ≤ (k : ℝ) * (D : ℝ) / 256 := by
     intro k
-    have h1 : (k * D / 32) * 32 ≤ k * D := Nat.div_mul_le_self (k * D) 32
-    have hr : ((k * D / 32 : ℕ) : ℝ) * 32 ≤ (k : ℝ) * (D : ℝ) := by
-      have h2 : (((k * D / 32) * 32 : ℕ) : ℝ) ≤ ((k * D : ℕ) : ℝ) := by exact_mod_cast h1
+    have h1 : (k * D / 256) * 256 ≤ k * D := Nat.div_mul_le_self (k * D) 256
+    have hr : ((k * D / 256 : ℕ) : ℝ) * 256 ≤ (k : ℝ) * (D : ℝ) := by
+      have h2 : (((k * D / 256) * 256 : ℕ) : ℝ) ≤ ((k * D : ℕ) : ℝ) := by exact_mod_cast h1
       push_cast at h2; exact h2
     linarith
   have hff_sum_r :
@@ -2541,144 +2545,2439 @@ lemma band_e4_lower_32 {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D : ℕ}
     push_cast at hr ⊢
     exact hr
   have hb1_r : 4 * (((A0 ×ˢ A0).filter (fun p => p.1 ≠ p.2 ∧
-      (if (bin32 D p.1).1 ≤ (bin32 D p.2).1 then (bin32 D p.2).1 - (bin32 D p.1).1
-       else (bin32 D p.1).1 - (bin32 D p.2).1) ≤ 26)).card : ℝ) ≤ ∑ u ∈ U1, (winY A0 u : ℝ) := by
+      (if (bin256 D p.1).1 ≤ (bin256 D p.2).1 then (bin256 D p.2).1 - (bin256 D p.1).1
+       else (bin256 D p.1).1 - (bin256 D p.2).1) ≤ 219)).card : ℝ) ≤ ∑ u ∈ U1, (winY A0 u : ℝ) := by
     have hr : ((4 * (((A0 ×ˢ A0).filter (fun p => p.1 ≠ p.2 ∧
-      (if (bin32 D p.1).1 ≤ (bin32 D p.2).1 then (bin32 D p.2).1 - (bin32 D p.1).1
-       else (bin32 D p.1).1 - (bin32 D p.2).1) ≤ 26)).card : ℤ) : ℤ) : ℝ) ≤
+      (if (bin256 D p.1).1 ≤ (bin256 D p.2).1 then (bin256 D p.2).1 - (bin256 D p.1).1
+       else (bin256 D p.1).1 - (bin256 D p.2).1) ≤ 219)).card : ℤ) : ℤ) : ℝ) ≤
       ((∑ u ∈ U1, (winY A0 u : ℤ) : ℤ) : ℝ) := by exact_mod_cast hb1
     push_cast at hr; exact hr
   have hb2_r : 4 * (((A0 ×ˢ A0).filter (fun p => p.1 ≠ p.2 ∧
-      (if (bin32 D p.1).1 ≤ (bin32 D p.2).1 then (bin32 D p.2).1 - (bin32 D p.1).1
-       else (bin32 D p.1).1 - (bin32 D p.2).1) ≤ 12)).card : ℝ) ≤ ∑ u ∈ U2, (winY A0 u : ℝ) := by
+      (if (bin256 D p.1).1 ≤ (bin256 D p.2).1 then (bin256 D p.2).1 - (bin256 D p.1).1
+       else (bin256 D p.1).1 - (bin256 D p.2).1) ≤ 115)).card : ℝ) ≤ ∑ u ∈ U2, (winY A0 u : ℝ) := by
     have hr : ((4 * (((A0 ×ˢ A0).filter (fun p => p.1 ≠ p.2 ∧
-      (if (bin32 D p.1).1 ≤ (bin32 D p.2).1 then (bin32 D p.2).1 - (bin32 D p.1).1
-       else (bin32 D p.1).1 - (bin32 D p.2).1) ≤ 12)).card : ℤ) : ℤ) : ℝ) ≤
+      (if (bin256 D p.1).1 ≤ (bin256 D p.2).1 then (bin256 D p.2).1 - (bin256 D p.1).1
+       else (bin256 D p.1).1 - (bin256 D p.2).1) ≤ 115)).card : ℤ) : ℤ) : ℝ) ≤
       ((∑ u ∈ U2, (winY A0 u : ℤ) : ℤ) : ℝ) := by exact_mod_cast hb2
     push_cast at hr; exact hr
   have hb3_r : 4 * (((A0 ×ˢ A0).filter (fun p => p.1 ≠ p.2 ∧
-      (if (bin32 D p.1).1 ≤ (bin32 D p.2).1 then (bin32 D p.2).1 - (bin32 D p.1).1
-       else (bin32 D p.1).1 - (bin32 D p.2).1) ≤ 3)).card : ℝ) ≤ ∑ u ∈ U3, (winY A0 u : ℝ) := by
+      (if (bin256 D p.1).1 ≤ (bin256 D p.2).1 then (bin256 D p.2).1 - (bin256 D p.1).1
+       else (bin256 D p.1).1 - (bin256 D p.2).1) ≤ 35)).card : ℝ) ≤ ∑ u ∈ U3, (winY A0 u : ℝ) := by
     have hr : ((4 * (((A0 ×ˢ A0).filter (fun p => p.1 ≠ p.2 ∧
-      (if (bin32 D p.1).1 ≤ (bin32 D p.2).1 then (bin32 D p.2).1 - (bin32 D p.1).1
-       else (bin32 D p.1).1 - (bin32 D p.2).1) ≤ 3)).card : ℤ) : ℤ) : ℝ) ≤
+      (if (bin256 D p.1).1 ≤ (bin256 D p.2).1 then (bin256 D p.2).1 - (bin256 D p.1).1
+       else (bin256 D p.1).1 - (bin256 D p.2).1) ≤ 35)).card : ℤ) : ℤ) : ℝ) ≤
       ((∑ u ∈ U3, (winY A0 u : ℤ) : ℤ) : ℝ) := by exact_mod_cast hb3
     push_cast at hr; exact hr
-  have hp1_r : ((∑ i : Fin 32, ∑ j : Fin 32,
-      if (if i.1 ≤ j.1 then j.1 - i.1 else i.1 - j.1) ≤ 26 then
-        (A0.filter (fun a => bin32 D a = i)).card * (A0.filter (fun a => bin32 D a = j)).card
+  have hp1_r : ((∑ i : Fin 256, ∑ j : Fin 256,
+      if (if i.1 ≤ j.1 then j.1 - i.1 else i.1 - j.1) ≤ 219 then
+        (A0.filter (fun a => bin256 D a = i)).card * (A0.filter (fun a => bin256 D a = j)).card
       else 0 : ℕ) : ℝ) ≤ (((A0 ×ˢ A0).filter (fun p => p.1 ≠ p.2 ∧
-      (if (bin32 D p.1).1 ≤ (bin32 D p.2).1 then (bin32 D p.2).1 - (bin32 D p.1).1
-       else (bin32 D p.1).1 - (bin32 D p.2).1) ≤ 26)).card : ℝ) + (A0.card : ℝ) := by
+      (if (bin256 D p.1).1 ≤ (bin256 D p.2).1 then (bin256 D p.2).1 - (bin256 D p.1).1
+       else (bin256 D p.1).1 - (bin256 D p.2).1) ≤ 219)).card : ℝ) + (A0.card : ℝ) := by
     exact_mod_cast hp1
-  have hp2_r : ((∑ i : Fin 32, ∑ j : Fin 32,
-      if (if i.1 ≤ j.1 then j.1 - i.1 else i.1 - j.1) ≤ 12 then
-        (A0.filter (fun a => bin32 D a = i)).card * (A0.filter (fun a => bin32 D a = j)).card
+  have hp2_r : ((∑ i : Fin 256, ∑ j : Fin 256,
+      if (if i.1 ≤ j.1 then j.1 - i.1 else i.1 - j.1) ≤ 115 then
+        (A0.filter (fun a => bin256 D a = i)).card * (A0.filter (fun a => bin256 D a = j)).card
       else 0 : ℕ) : ℝ) ≤ (((A0 ×ˢ A0).filter (fun p => p.1 ≠ p.2 ∧
-      (if (bin32 D p.1).1 ≤ (bin32 D p.2).1 then (bin32 D p.2).1 - (bin32 D p.1).1
-       else (bin32 D p.1).1 - (bin32 D p.2).1) ≤ 12)).card : ℝ) + (A0.card : ℝ) := by
+      (if (bin256 D p.1).1 ≤ (bin256 D p.2).1 then (bin256 D p.2).1 - (bin256 D p.1).1
+       else (bin256 D p.1).1 - (bin256 D p.2).1) ≤ 115)).card : ℝ) + (A0.card : ℝ) := by
     exact_mod_cast hp2
-  have hp3_r : ((∑ i : Fin 32, ∑ j : Fin 32,
-      if (if i.1 ≤ j.1 then j.1 - i.1 else i.1 - j.1) ≤ 3 then
-        (A0.filter (fun a => bin32 D a = i)).card * (A0.filter (fun a => bin32 D a = j)).card
+  have hp3_r : ((∑ i : Fin 256, ∑ j : Fin 256,
+      if (if i.1 ≤ j.1 then j.1 - i.1 else i.1 - j.1) ≤ 35 then
+        (A0.filter (fun a => bin256 D a = i)).card * (A0.filter (fun a => bin256 D a = j)).card
       else 0 : ℕ) : ℝ) ≤ (((A0 ×ˢ A0).filter (fun p => p.1 ≠ p.2 ∧
-      (if (bin32 D p.1).1 ≤ (bin32 D p.2).1 then (bin32 D p.2).1 - (bin32 D p.1).1
-       else (bin32 D p.1).1 - (bin32 D p.2).1) ≤ 3)).card : ℝ) + (A0.card : ℝ) := by
+      (if (bin256 D p.1).1 ≤ (bin256 D p.2).1 then (bin256 D p.2).1 - (bin256 D p.1).1
+       else (bin256 D p.1).1 - (bin256 D p.2).1) ≤ 35)).card : ℝ) + (A0.card : ℝ) := by
     exact_mod_cast hp3
-  have hU1_r : (U1.card : ℝ) ≤ 2 * (27 * (D : ℝ) / 32) + 14 := by
-    have h1 : (U1.card : ℝ) ≤ 2 * ((27 * D / 32 : ℕ) : ℝ) + 14 := by exact_mod_cast hU1_card
-    have h2 := hdiv32_le 27; push_cast at h2; linarith
-  have hU2_r : (U2.card : ℝ) ≤ 2 * (13 * (D : ℝ) / 32) + 14 := by
-    have h1 : (U2.card : ℝ) ≤ 2 * ((13 * D / 32 : ℕ) : ℝ) + 14 := by exact_mod_cast hU2_card
-    have h2 := hdiv32_le 13; push_cast at h2; linarith
-  have hU3_r : (U3.card : ℝ) ≤ 2 * (4 * (D : ℝ) / 32) + 14 := by
-    have h1 : (U3.card : ℝ) ≤ 2 * ((4 * D / 32 : ℕ) : ℝ) + 14 := by exact_mod_cast hU3_card
-    have h2 := hdiv32_le 4; push_cast at h2; linarith
+  have hU1_r : (U1.card : ℝ) ≤ 2 * (220 * (D : ℝ) / 256) + 14 := by
+    have h1 : (U1.card : ℝ) ≤ 2 * ((220 * D / 256 : ℕ) : ℝ) + 14 := by exact_mod_cast hU1_card
+    have h2 := hdiv256_le 220; push_cast at h2; linarith
+  have hU2_r : (U2.card : ℝ) ≤ 2 * (116 * (D : ℝ) / 256) + 14 := by
+    have h1 : (U2.card : ℝ) ≤ 2 * ((116 * D / 256 : ℕ) : ℝ) + 14 := by exact_mod_cast hU2_card
+    have h2 := hdiv256_le 116; push_cast at h2; linarith
+  have hU3_r : (U3.card : ℝ) ≤ 2 * (36 * (D : ℝ) / 256) + 14 := by
+    have h1 : (U3.card : ℝ) ≤ 2 * ((36 * D / 256 : ℕ) : ℝ) + 14 := by exact_mod_cast hU3_card
+    have h2 := hdiv256_le 36; push_cast at h2; linarith
   rw [hB_split]
   linarith
 
-/-! ## Section 5: Certified 32×32 Integer Schur Test & Headline Universal Lower Bound -/
+/-! ## Section 5: Certified 256×256 Integer Schur Test & Headline Universal Lower Bound -/
 
-/-- Certified numerator table `H_num[p] = 10 * H_p` for `p ∈ Fin 32`. -/
-def H_num (p : Fin 32) : ℕ :=
-  match p.1 with
-  | 0 => 209 | 1 => 139 | 2 => 111 | 3 => 95 | 4 => 85 | 5 => 77 | 6 => 71 | 7 => 66
-  | 8 => 62  | 9 => 58  | 10 => 55 | 11 => 53 | 12 => 50 | 13 => 48 | 14 => 46
-  | _ => 45
+/-- Certified numerator table `H_num[p] = 100 * H_p` for `p ∈ Fin 256`. -/
+def H_num (p : Fin 256) : ℕ :=
+  let i := p.1
+  if i < 128 then
+    if i < 64 then
+      if i < 32 then
+        if i < 16 then
+          if i < 8 then
+            if i < 4 then
+              if i < 2 then
+                if i < 1 then
+                  5952
+                else
+                  3955
+              else
+                if i < 3 then
+                  3151
+                else
+                  2724
+            else
+              if i < 6 then
+                if i < 5 then
+                  2375
+                else
+                  2159
+              else
+                if i < 7 then
+                  2018
+                else
+                  1884
+          else
+            if i < 12 then
+              if i < 10 then
+                if i < 9 then
+                  1750
+                else
+                  1657
+              else
+                if i < 11 then
+                  1573
+                else
+                  1525
+            else
+              if i < 14 then
+                if i < 13 then
+                  1450
+                else
+                  1382
+              else
+                if i < 15 then
+                  1351
+                else
+                  1324
+        else
+          if i < 24 then
+            if i < 20 then
+              if i < 18 then
+                if i < 17 then
+                  1253
+                else
+                  1246
+              else
+                if i < 19 then
+                  1204
+                else
+                  1159
+            else
+              if i < 22 then
+                if i < 21 then
+                  1150
+                else
+                  1100
+              else
+                if i < 23 then
+                  1073
+                else
+                  1050
+          else
+            if i < 28 then
+              if i < 26 then
+                if i < 25 then
+                  1050
+                else
+                  1032
+              else
+                if i < 27 then
+                  968
+                else
+                  952
+            else
+              if i < 30 then
+                if i < 29 then
+                  950
+                else
+                  950
+              else
+                if i < 31 then
+                  950
+                else
+                  945
+      else
+        if i < 48 then
+          if i < 40 then
+            if i < 36 then
+              if i < 34 then
+                if i < 33 then
+                  907
+                else
+                  881
+              else
+                if i < 35 then
+                  876
+                else
+                  857
+            else
+              if i < 38 then
+                if i < 37 then
+                  850
+                else
+                  850
+              else
+                if i < 39 then
+                  828
+                else
+                  821
+          else
+            if i < 44 then
+              if i < 42 then
+                if i < 41 then
+                  817
+                else
+                  794
+              else
+                if i < 43 then
+                  765
+                else
+                  751
+            else
+              if i < 46 then
+                if i < 45 then
+                  750
+                else
+                  750
+              else
+                if i < 47 then
+                  750
+                else
+                  750
+        else
+          if i < 56 then
+            if i < 52 then
+              if i < 50 then
+                if i < 49 then
+                  750
+                else
+                  750
+              else
+                if i < 51 then
+                  750
+                else
+                  748
+            else
+              if i < 54 then
+                if i < 53 then
+                  709
+                else
+                  672
+              else
+                if i < 55 then
+                  668
+                else
+                  665
+          else
+            if i < 60 then
+              if i < 58 then
+                if i < 57 then
+                  662
+                else
+                  658
+              else
+                if i < 59 then
+                  655
+                else
+                  652
+            else
+              if i < 62 then
+                if i < 61 then
+                  650
+                else
+                  650
+              else
+                if i < 63 then
+                  650
+                else
+                  650
+    else
+      if i < 96 then
+        if i < 80 then
+          if i < 72 then
+            if i < 68 then
+              if i < 66 then
+                if i < 65 then
+                  650
+                else
+                  650
+              else
+                if i < 67 then
+                  648
+                else
+                  638
+            else
+              if i < 70 then
+                if i < 69 then
+                  619
+                else
+                  603
+              else
+                if i < 71 then
+                  600
+                else
+                  598
+          else
+            if i < 76 then
+              if i < 74 then
+                if i < 73 then
+                  595
+                else
+                  593
+              else
+                if i < 75 then
+                  590
+                else
+                  588
+            else
+              if i < 78 then
+                if i < 77 then
+                  580
+                else
+                  562
+              else
+                if i < 79 then
+                  550
+                else
+                  550
+        else
+          if i < 88 then
+            if i < 84 then
+              if i < 82 then
+                if i < 81 then
+                  550
+                else
+                  550
+              else
+                if i < 83 then
+                  550
+                else
+                  550
+            else
+              if i < 86 then
+                if i < 85 then
+                  550
+                else
+                  550
+              else
+                if i < 87 then
+                  549
+                else
+                  547
+          else
+            if i < 92 then
+              if i < 90 then
+                if i < 89 then
+                  545
+                else
+                  543
+              else
+                if i < 91 then
+                  541
+                else
+                  539
+            else
+              if i < 94 then
+                if i < 93 then
+                  537
+                else
+                  535
+              else
+                if i < 95 then
+                  533
+                else
+                  531
+      else
+        if i < 112 then
+          if i < 104 then
+            if i < 100 then
+              if i < 98 then
+                if i < 97 then
+                  529
+                else
+                  527
+              else
+                if i < 99 then
+                  525
+                else
+                  523
+            else
+              if i < 102 then
+                if i < 101 then
+                  521
+                else
+                  516
+              else
+                if i < 103 then
+                  504
+                else
+                  491
+          else
+            if i < 108 then
+              if i < 106 then
+                if i < 105 then
+                  479
+                else
+                  467
+              else
+                if i < 107 then
+                  454
+                else
+                  450
+            else
+              if i < 110 then
+                if i < 109 then
+                  450
+                else
+                  450
+              else
+                if i < 111 then
+                  450
+                else
+                  450
+        else
+          if i < 120 then
+            if i < 116 then
+              if i < 114 then
+                if i < 113 then
+                  450
+                else
+                  450
+              else
+                if i < 115 then
+                  450
+                else
+                  450
+            else
+              if i < 118 then
+                if i < 117 then
+                  450
+                else
+                  450
+              else
+                if i < 119 then
+                  450
+                else
+                  450
+          else
+            if i < 124 then
+              if i < 122 then
+                if i < 121 then
+                  450
+                else
+                  450
+              else
+                if i < 123 then
+                  450
+                else
+                  450
+            else
+              if i < 126 then
+                if i < 125 then
+                  450
+                else
+                  450
+              else
+                if i < 127 then
+                  450
+                else
+                  450
+  else
+    if i < 192 then
+      if i < 160 then
+        if i < 144 then
+          if i < 136 then
+            if i < 132 then
+              if i < 130 then
+                if i < 129 then
+                  450
+                else
+                  450
+              else
+                if i < 131 then
+                  450
+                else
+                  450
+            else
+              if i < 134 then
+                if i < 133 then
+                  450
+                else
+                  450
+              else
+                if i < 135 then
+                  450
+                else
+                  450
+          else
+            if i < 140 then
+              if i < 138 then
+                if i < 137 then
+                  450
+                else
+                  450
+              else
+                if i < 139 then
+                  450
+                else
+                  450
+            else
+              if i < 142 then
+                if i < 141 then
+                  450
+                else
+                  450
+              else
+                if i < 143 then
+                  450
+                else
+                  450
+        else
+          if i < 152 then
+            if i < 148 then
+              if i < 146 then
+                if i < 145 then
+                  450
+                else
+                  450
+              else
+                if i < 147 then
+                  450
+                else
+                  450
+            else
+              if i < 150 then
+                if i < 149 then
+                  450
+                else
+                  450
+              else
+                if i < 151 then
+                  450
+                else
+                  450
+          else
+            if i < 156 then
+              if i < 154 then
+                if i < 153 then
+                  450
+                else
+                  450
+              else
+                if i < 155 then
+                  450
+                else
+                  450
+            else
+              if i < 158 then
+                if i < 157 then
+                  450
+                else
+                  450
+              else
+                if i < 159 then
+                  450
+                else
+                  450
+      else
+        if i < 176 then
+          if i < 168 then
+            if i < 164 then
+              if i < 162 then
+                if i < 161 then
+                  450
+                else
+                  450
+              else
+                if i < 163 then
+                  450
+                else
+                  450
+            else
+              if i < 166 then
+                if i < 165 then
+                  450
+                else
+                  450
+              else
+                if i < 167 then
+                  450
+                else
+                  450
+          else
+            if i < 172 then
+              if i < 170 then
+                if i < 169 then
+                  450
+                else
+                  450
+              else
+                if i < 171 then
+                  450
+                else
+                  450
+            else
+              if i < 174 then
+                if i < 173 then
+                  450
+                else
+                  450
+              else
+                if i < 175 then
+                  450
+                else
+                  450
+        else
+          if i < 184 then
+            if i < 180 then
+              if i < 178 then
+                if i < 177 then
+                  450
+                else
+                  450
+              else
+                if i < 179 then
+                  450
+                else
+                  450
+            else
+              if i < 182 then
+                if i < 181 then
+                  450
+                else
+                  450
+              else
+                if i < 183 then
+                  450
+                else
+                  450
+          else
+            if i < 188 then
+              if i < 186 then
+                if i < 185 then
+                  450
+                else
+                  450
+              else
+                if i < 187 then
+                  450
+                else
+                  450
+            else
+              if i < 190 then
+                if i < 189 then
+                  450
+                else
+                  450
+              else
+                if i < 191 then
+                  450
+                else
+                  450
+    else
+      if i < 224 then
+        if i < 208 then
+          if i < 200 then
+            if i < 196 then
+              if i < 194 then
+                if i < 193 then
+                  450
+                else
+                  450
+              else
+                if i < 195 then
+                  450
+                else
+                  450
+            else
+              if i < 198 then
+                if i < 197 then
+                  450
+                else
+                  450
+              else
+                if i < 199 then
+                  450
+                else
+                  450
+          else
+            if i < 204 then
+              if i < 202 then
+                if i < 201 then
+                  450
+                else
+                  450
+              else
+                if i < 203 then
+                  450
+                else
+                  450
+            else
+              if i < 206 then
+                if i < 205 then
+                  450
+                else
+                  450
+              else
+                if i < 207 then
+                  450
+                else
+                  450
+        else
+          if i < 216 then
+            if i < 212 then
+              if i < 210 then
+                if i < 209 then
+                  450
+                else
+                  450
+              else
+                if i < 211 then
+                  450
+                else
+                  450
+            else
+              if i < 214 then
+                if i < 213 then
+                  450
+                else
+                  450
+              else
+                if i < 215 then
+                  450
+                else
+                  450
+          else
+            if i < 220 then
+              if i < 218 then
+                if i < 217 then
+                  450
+                else
+                  450
+              else
+                if i < 219 then
+                  450
+                else
+                  450
+            else
+              if i < 222 then
+                if i < 221 then
+                  450
+                else
+                  450
+              else
+                if i < 223 then
+                  450
+                else
+                  450
+      else
+        if i < 240 then
+          if i < 232 then
+            if i < 228 then
+              if i < 226 then
+                if i < 225 then
+                  450
+                else
+                  450
+              else
+                if i < 227 then
+                  450
+                else
+                  450
+            else
+              if i < 230 then
+                if i < 229 then
+                  450
+                else
+                  450
+              else
+                if i < 231 then
+                  450
+                else
+                  450
+          else
+            if i < 236 then
+              if i < 234 then
+                if i < 233 then
+                  450
+                else
+                  450
+              else
+                if i < 235 then
+                  450
+                else
+                  450
+            else
+              if i < 238 then
+                if i < 237 then
+                  450
+                else
+                  450
+              else
+                if i < 239 then
+                  450
+                else
+                  450
+        else
+          if i < 248 then
+            if i < 244 then
+              if i < 242 then
+                if i < 241 then
+                  450
+                else
+                  450
+              else
+                if i < 243 then
+                  450
+                else
+                  450
+            else
+              if i < 246 then
+                if i < 245 then
+                  450
+                else
+                  450
+              else
+                if i < 247 then
+                  450
+                else
+                  450
+          else
+            if i < 252 then
+              if i < 250 then
+                if i < 249 then
+                  450
+                else
+                  450
+              else
+                if i < 251 then
+                  450
+                else
+                  450
+            else
+              if i < 254 then
+                if i < 253 then
+                  450
+                else
+                  450
+              else
+                if i < 255 then
+                  450
+                else
+                  450
 
-/-- Optimal rounding integer `j_int[p] = ⌊H_p + 1/2⌋` for `p ∈ Fin 32`. -/
-def j_int (p : Fin 32) : ℕ :=
-  match p.1 with
-  | 0 => 21 | 1 => 14 | 2 => 11 | 3 => 10 | 4 => 9 | 5 => 8 | 6 => 7 | 7 => 7
-  | 8 => 6  | 9 => 6  | 10 => 6 | _ => 5
+/-- Optimal rounding integer `j_int[p] = ⌊H_p + 1/2⌋` for `p ∈ Fin 256`. -/
+def j_int (p : Fin 256) : ℕ :=
+  let i := p.1
+  if i < 128 then
+    if i < 64 then
+      if i < 32 then
+        if i < 16 then
+          if i < 8 then
+            if i < 4 then
+              if i < 2 then
+                if i < 1 then
+                  60
+                else
+                  40
+              else
+                if i < 3 then
+                  32
+                else
+                  27
+            else
+              if i < 6 then
+                if i < 5 then
+                  24
+                else
+                  22
+              else
+                if i < 7 then
+                  20
+                else
+                  19
+          else
+            if i < 12 then
+              if i < 10 then
+                if i < 9 then
+                  18
+                else
+                  17
+              else
+                if i < 11 then
+                  16
+                else
+                  15
+            else
+              if i < 14 then
+                if i < 13 then
+                  15
+                else
+                  14
+              else
+                if i < 15 then
+                  14
+                else
+                  13
+        else
+          if i < 24 then
+            if i < 20 then
+              if i < 18 then
+                if i < 17 then
+                  13
+                else
+                  12
+              else
+                if i < 19 then
+                  12
+                else
+                  12
+            else
+              if i < 22 then
+                if i < 21 then
+                  12
+                else
+                  11
+              else
+                if i < 23 then
+                  11
+                else
+                  11
+          else
+            if i < 28 then
+              if i < 26 then
+                if i < 25 then
+                  11
+                else
+                  10
+              else
+                if i < 27 then
+                  10
+                else
+                  10
+            else
+              if i < 30 then
+                if i < 29 then
+                  10
+                else
+                  10
+              else
+                if i < 31 then
+                  10
+                else
+                  9
+      else
+        if i < 48 then
+          if i < 40 then
+            if i < 36 then
+              if i < 34 then
+                if i < 33 then
+                  9
+                else
+                  9
+              else
+                if i < 35 then
+                  9
+                else
+                  9
+            else
+              if i < 38 then
+                if i < 37 then
+                  9
+                else
+                  9
+              else
+                if i < 39 then
+                  8
+                else
+                  8
+          else
+            if i < 44 then
+              if i < 42 then
+                if i < 41 then
+                  8
+                else
+                  8
+              else
+                if i < 43 then
+                  8
+                else
+                  8
+            else
+              if i < 46 then
+                if i < 45 then
+                  8
+                else
+                  8
+              else
+                if i < 47 then
+                  8
+                else
+                  8
+        else
+          if i < 56 then
+            if i < 52 then
+              if i < 50 then
+                if i < 49 then
+                  8
+                else
+                  8
+              else
+                if i < 51 then
+                  8
+                else
+                  7
+            else
+              if i < 54 then
+                if i < 53 then
+                  7
+                else
+                  7
+              else
+                if i < 55 then
+                  7
+                else
+                  7
+          else
+            if i < 60 then
+              if i < 58 then
+                if i < 57 then
+                  7
+                else
+                  7
+              else
+                if i < 59 then
+                  7
+                else
+                  7
+            else
+              if i < 62 then
+                if i < 61 then
+                  7
+                else
+                  7
+              else
+                if i < 63 then
+                  7
+                else
+                  7
+    else
+      if i < 96 then
+        if i < 80 then
+          if i < 72 then
+            if i < 68 then
+              if i < 66 then
+                if i < 65 then
+                  7
+                else
+                  7
+              else
+                if i < 67 then
+                  6
+                else
+                  6
+            else
+              if i < 70 then
+                if i < 69 then
+                  6
+                else
+                  6
+              else
+                if i < 71 then
+                  6
+                else
+                  6
+          else
+            if i < 76 then
+              if i < 74 then
+                if i < 73 then
+                  6
+                else
+                  6
+              else
+                if i < 75 then
+                  6
+                else
+                  6
+            else
+              if i < 78 then
+                if i < 77 then
+                  6
+                else
+                  6
+              else
+                if i < 79 then
+                  6
+                else
+                  6
+        else
+          if i < 88 then
+            if i < 84 then
+              if i < 82 then
+                if i < 81 then
+                  6
+                else
+                  6
+              else
+                if i < 83 then
+                  6
+                else
+                  6
+            else
+              if i < 86 then
+                if i < 85 then
+                  6
+                else
+                  6
+              else
+                if i < 87 then
+                  5
+                else
+                  5
+          else
+            if i < 92 then
+              if i < 90 then
+                if i < 89 then
+                  5
+                else
+                  5
+              else
+                if i < 91 then
+                  5
+                else
+                  5
+            else
+              if i < 94 then
+                if i < 93 then
+                  5
+                else
+                  5
+              else
+                if i < 95 then
+                  5
+                else
+                  5
+      else
+        if i < 112 then
+          if i < 104 then
+            if i < 100 then
+              if i < 98 then
+                if i < 97 then
+                  5
+                else
+                  5
+              else
+                if i < 99 then
+                  5
+                else
+                  5
+            else
+              if i < 102 then
+                if i < 101 then
+                  5
+                else
+                  5
+              else
+                if i < 103 then
+                  5
+                else
+                  5
+          else
+            if i < 108 then
+              if i < 106 then
+                if i < 105 then
+                  5
+                else
+                  5
+              else
+                if i < 107 then
+                  5
+                else
+                  5
+            else
+              if i < 110 then
+                if i < 109 then
+                  5
+                else
+                  5
+              else
+                if i < 111 then
+                  5
+                else
+                  5
+        else
+          if i < 120 then
+            if i < 116 then
+              if i < 114 then
+                if i < 113 then
+                  5
+                else
+                  5
+              else
+                if i < 115 then
+                  5
+                else
+                  5
+            else
+              if i < 118 then
+                if i < 117 then
+                  5
+                else
+                  5
+              else
+                if i < 119 then
+                  5
+                else
+                  5
+          else
+            if i < 124 then
+              if i < 122 then
+                if i < 121 then
+                  5
+                else
+                  5
+              else
+                if i < 123 then
+                  5
+                else
+                  5
+            else
+              if i < 126 then
+                if i < 125 then
+                  5
+                else
+                  5
+              else
+                if i < 127 then
+                  5
+                else
+                  5
+  else
+    if i < 192 then
+      if i < 160 then
+        if i < 144 then
+          if i < 136 then
+            if i < 132 then
+              if i < 130 then
+                if i < 129 then
+                  5
+                else
+                  5
+              else
+                if i < 131 then
+                  5
+                else
+                  5
+            else
+              if i < 134 then
+                if i < 133 then
+                  5
+                else
+                  5
+              else
+                if i < 135 then
+                  5
+                else
+                  5
+          else
+            if i < 140 then
+              if i < 138 then
+                if i < 137 then
+                  5
+                else
+                  5
+              else
+                if i < 139 then
+                  5
+                else
+                  5
+            else
+              if i < 142 then
+                if i < 141 then
+                  5
+                else
+                  5
+              else
+                if i < 143 then
+                  5
+                else
+                  5
+        else
+          if i < 152 then
+            if i < 148 then
+              if i < 146 then
+                if i < 145 then
+                  5
+                else
+                  5
+              else
+                if i < 147 then
+                  5
+                else
+                  5
+            else
+              if i < 150 then
+                if i < 149 then
+                  5
+                else
+                  5
+              else
+                if i < 151 then
+                  5
+                else
+                  5
+          else
+            if i < 156 then
+              if i < 154 then
+                if i < 153 then
+                  5
+                else
+                  5
+              else
+                if i < 155 then
+                  5
+                else
+                  5
+            else
+              if i < 158 then
+                if i < 157 then
+                  5
+                else
+                  5
+              else
+                if i < 159 then
+                  5
+                else
+                  5
+      else
+        if i < 176 then
+          if i < 168 then
+            if i < 164 then
+              if i < 162 then
+                if i < 161 then
+                  5
+                else
+                  5
+              else
+                if i < 163 then
+                  5
+                else
+                  5
+            else
+              if i < 166 then
+                if i < 165 then
+                  5
+                else
+                  5
+              else
+                if i < 167 then
+                  5
+                else
+                  5
+          else
+            if i < 172 then
+              if i < 170 then
+                if i < 169 then
+                  5
+                else
+                  5
+              else
+                if i < 171 then
+                  5
+                else
+                  5
+            else
+              if i < 174 then
+                if i < 173 then
+                  5
+                else
+                  5
+              else
+                if i < 175 then
+                  5
+                else
+                  5
+        else
+          if i < 184 then
+            if i < 180 then
+              if i < 178 then
+                if i < 177 then
+                  5
+                else
+                  5
+              else
+                if i < 179 then
+                  5
+                else
+                  5
+            else
+              if i < 182 then
+                if i < 181 then
+                  5
+                else
+                  5
+              else
+                if i < 183 then
+                  5
+                else
+                  5
+          else
+            if i < 188 then
+              if i < 186 then
+                if i < 185 then
+                  5
+                else
+                  5
+              else
+                if i < 187 then
+                  5
+                else
+                  5
+            else
+              if i < 190 then
+                if i < 189 then
+                  5
+                else
+                  5
+              else
+                if i < 191 then
+                  5
+                else
+                  5
+    else
+      if i < 224 then
+        if i < 208 then
+          if i < 200 then
+            if i < 196 then
+              if i < 194 then
+                if i < 193 then
+                  5
+                else
+                  5
+              else
+                if i < 195 then
+                  5
+                else
+                  5
+            else
+              if i < 198 then
+                if i < 197 then
+                  5
+                else
+                  5
+              else
+                if i < 199 then
+                  5
+                else
+                  5
+          else
+            if i < 204 then
+              if i < 202 then
+                if i < 201 then
+                  5
+                else
+                  5
+              else
+                if i < 203 then
+                  5
+                else
+                  5
+            else
+              if i < 206 then
+                if i < 205 then
+                  5
+                else
+                  5
+              else
+                if i < 207 then
+                  5
+                else
+                  5
+        else
+          if i < 216 then
+            if i < 212 then
+              if i < 210 then
+                if i < 209 then
+                  5
+                else
+                  5
+              else
+                if i < 211 then
+                  5
+                else
+                  5
+            else
+              if i < 214 then
+                if i < 213 then
+                  5
+                else
+                  5
+              else
+                if i < 215 then
+                  5
+                else
+                  5
+          else
+            if i < 220 then
+              if i < 218 then
+                if i < 217 then
+                  5
+                else
+                  5
+              else
+                if i < 219 then
+                  5
+                else
+                  5
+            else
+              if i < 222 then
+                if i < 221 then
+                  5
+                else
+                  5
+              else
+                if i < 223 then
+                  5
+                else
+                  5
+      else
+        if i < 240 then
+          if i < 232 then
+            if i < 228 then
+              if i < 226 then
+                if i < 225 then
+                  5
+                else
+                  5
+              else
+                if i < 227 then
+                  5
+                else
+                  5
+            else
+              if i < 230 then
+                if i < 229 then
+                  5
+                else
+                  5
+              else
+                if i < 231 then
+                  5
+                else
+                  5
+          else
+            if i < 236 then
+              if i < 234 then
+                if i < 233 then
+                  5
+                else
+                  5
+              else
+                if i < 235 then
+                  5
+                else
+                  5
+            else
+              if i < 238 then
+                if i < 237 then
+                  5
+                else
+                  5
+              else
+                if i < 239 then
+                  5
+                else
+                  5
+        else
+          if i < 248 then
+            if i < 244 then
+              if i < 242 then
+                if i < 241 then
+                  5
+                else
+                  5
+              else
+                if i < 243 then
+                  5
+                else
+                  5
+            else
+              if i < 246 then
+                if i < 245 then
+                  5
+                else
+                  5
+              else
+                if i < 247 then
+                  5
+                else
+                  5
+          else
+            if i < 252 then
+              if i < 250 then
+                if i < 249 then
+                  5
+                else
+                  5
+              else
+                if i < 251 then
+                  5
+                else
+                  5
+            else
+              if i < 254 then
+                if i < 253 then
+                  5
+                else
+                  5
+              else
+                if i < 255 then
+                  5
+                else
+                  5
 
-/-- Exact scaled quadratic envelope `K_10[p] = 10 * (2 * j_p * H_p - j_p^2)`. -/
-def K_10 (p : Fin 32) : ℕ :=
-  2 * j_int p * H_num p - 10 * j_int p * j_int p
+/-- Exact scaled quadratic envelope `K_100[p] = 2 * j_int p * H_num p - 100 * (j_int p)^2 = 100 * (2 * j_p H_p - j_p^2)`. -/
+def K_100 (p : Fin 256) : ℕ :=
+  2 * j_int p * H_num p - 100 * j_int p * j_int p
 
-/-- Certified symmetric positive Schur weight vector `W_int[i]` for `i ∈ Fin 32`. -/
-def W_int (i : Fin 32) : ℕ :=
-  match min i.1 (31 - i.1) with
-  | 0 => 1100 | 1 => 827 | 2 => 721 | 3 => 659 | 4 => 620 | 5 => 588 | 6 => 567 | 7 => 550
-  | 8 => 536  | 9 => 525 | 10 => 517 | 11 => 510 | 12 => 503 | 13 => 502 | _ => 500
+/-- Certified symmetric positive Schur weight vector `W_int[i]` for `i ∈ Fin 256`. -/
+def W_int (p : Fin 256) : ℕ :=
+  let i := p.1
+  if i < 128 then
+    if i < 64 then
+      if i < 32 then
+        if i < 16 then
+          if i < 8 then
+            if i < 4 then
+              if i < 2 then
+                if i < 1 then
+                  5000
+                else
+                  3803
+              else
+                if i < 3 then
+                  3336
+                else
+                  3064
+            else
+              if i < 6 then
+                if i < 5 then
+                  2869
+                else
+                  2731
+              else
+                if i < 7 then
+                  2623
+                else
+                  2530
+          else
+            if i < 12 then
+              if i < 10 then
+                if i < 9 then
+                  2450
+                else
+                  2384
+              else
+                if i < 11 then
+                  2327
+                else
+                  2277
+            else
+              if i < 14 then
+                if i < 13 then
+                  2229
+                else
+                  2187
+              else
+                if i < 15 then
+                  2152
+                else
+                  2117
+        else
+          if i < 24 then
+            if i < 20 then
+              if i < 18 then
+                if i < 17 then
+                  2083
+                else
+                  2055
+              else
+                if i < 19 then
+                  2026
+                else
+                  1999
+            else
+              if i < 22 then
+                if i < 21 then
+                  1976
+                else
+                  1951
+              else
+                if i < 23 then
+                  1930
+                else
+                  1911
+          else
+            if i < 28 then
+              if i < 26 then
+                if i < 25 then
+                  1892
+                else
+                  1873
+              else
+                if i < 27 then
+                  1854
+                else
+                  1839
+            else
+              if i < 30 then
+                if i < 29 then
+                  1825
+                else
+                  1811
+              else
+                if i < 31 then
+                  1797
+                else
+                  1782
+      else
+        if i < 48 then
+          if i < 40 then
+            if i < 36 then
+              if i < 34 then
+                if i < 33 then
+                  1766
+                else
+                  1753
+              else
+                if i < 35 then
+                  1740
+                else
+                  1728
+            else
+              if i < 38 then
+                if i < 37 then
+                  1717
+                else
+                  1708
+              else
+                if i < 39 then
+                  1699
+                else
+                  1690
+          else
+            if i < 44 then
+              if i < 42 then
+                if i < 41 then
+                  1681
+                else
+                  1672
+              else
+                if i < 43 then
+                  1664
+                else
+                  1657
+            else
+              if i < 46 then
+                if i < 45 then
+                  1651
+                else
+                  1645
+              else
+                if i < 47 then
+                  1639
+                else
+                  1632
+        else
+          if i < 56 then
+            if i < 52 then
+              if i < 50 then
+                if i < 49 then
+                  1626
+                else
+                  1619
+              else
+                if i < 51 then
+                  1612
+                else
+                  1605
+            else
+              if i < 54 then
+                if i < 53 then
+                  1597
+                else
+                  1590
+              else
+                if i < 55 then
+                  1586
+                else
+                  1582
+          else
+            if i < 60 then
+              if i < 58 then
+                if i < 57 then
+                  1577
+                else
+                  1573
+              else
+                if i < 59 then
+                  1569
+                else
+                  1565
+            else
+              if i < 62 then
+                if i < 61 then
+                  1561
+                else
+                  1557
+              else
+                if i < 63 then
+                  1553
+                else
+                  1549
+    else
+      if i < 96 then
+        if i < 80 then
+          if i < 72 then
+            if i < 68 then
+              if i < 66 then
+                if i < 65 then
+                  1544
+                else
+                  1540
+              else
+                if i < 67 then
+                  1535
+                else
+                  1531
+            else
+              if i < 70 then
+                if i < 69 then
+                  1526
+                else
+                  1522
+              else
+                if i < 71 then
+                  1519
+                else
+                  1515
+          else
+            if i < 76 then
+              if i < 74 then
+                if i < 73 then
+                  1512
+                else
+                  1509
+              else
+                if i < 75 then
+                  1506
+                else
+                  1502
+            else
+              if i < 78 then
+                if i < 77 then
+                  1499
+                else
+                  1496
+              else
+                if i < 79 then
+                  1493
+                else
+                  1491
+        else
+          if i < 88 then
+            if i < 84 then
+              if i < 82 then
+                if i < 81 then
+                  1489
+                else
+                  1487
+              else
+                if i < 83 then
+                  1485
+                else
+                  1483
+            else
+              if i < 86 then
+                if i < 85 then
+                  1481
+                else
+                  1478
+              else
+                if i < 87 then
+                  1476
+                else
+                  1474
+          else
+            if i < 92 then
+              if i < 90 then
+                if i < 89 then
+                  1472
+                else
+                  1469
+              else
+                if i < 91 then
+                  1467
+                else
+                  1465
+            else
+              if i < 94 then
+                if i < 93 then
+                  1463
+                else
+                  1460
+              else
+                if i < 95 then
+                  1458
+                else
+                  1456
+      else
+        if i < 112 then
+          if i < 104 then
+            if i < 100 then
+              if i < 98 then
+                if i < 97 then
+                  1454
+                else
+                  1452
+              else
+                if i < 99 then
+                  1449
+                else
+                  1447
+            else
+              if i < 102 then
+                if i < 101 then
+                  1445
+                else
+                  1442
+              else
+                if i < 103 then
+                  1440
+                else
+                  1438
+          else
+            if i < 108 then
+              if i < 106 then
+                if i < 105 then
+                  1436
+                else
+                  1434
+              else
+                if i < 107 then
+                  1433
+                else
+                  1432
+            else
+              if i < 110 then
+                if i < 109 then
+                  1432
+                else
+                  1431
+              else
+                if i < 111 then
+                  1431
+                else
+                  1430
+        else
+          if i < 120 then
+            if i < 116 then
+              if i < 114 then
+                if i < 113 then
+                  1430
+                else
+                  1429
+              else
+                if i < 115 then
+                  1429
+                else
+                  1428
+            else
+              if i < 118 then
+                if i < 117 then
+                  1429
+                else
+                  1430
+              else
+                if i < 119 then
+                  1430
+                else
+                  1430
+          else
+            if i < 124 then
+              if i < 122 then
+                if i < 121 then
+                  1431
+                else
+                  1431
+              else
+                if i < 123 then
+                  1431
+                else
+                  1431
+            else
+              if i < 126 then
+                if i < 125 then
+                  1431
+                else
+                  1432
+              else
+                if i < 127 then
+                  1432
+                else
+                  1432
+  else
+    if i < 192 then
+      if i < 160 then
+        if i < 144 then
+          if i < 136 then
+            if i < 132 then
+              if i < 130 then
+                if i < 129 then
+                  1432
+                else
+                  1432
+              else
+                if i < 131 then
+                  1432
+                else
+                  1431
+            else
+              if i < 134 then
+                if i < 133 then
+                  1431
+                else
+                  1431
+              else
+                if i < 135 then
+                  1431
+                else
+                  1431
+          else
+            if i < 140 then
+              if i < 138 then
+                if i < 137 then
+                  1430
+                else
+                  1430
+              else
+                if i < 139 then
+                  1430
+                else
+                  1429
+            else
+              if i < 142 then
+                if i < 141 then
+                  1428
+                else
+                  1429
+              else
+                if i < 143 then
+                  1429
+                else
+                  1430
+        else
+          if i < 152 then
+            if i < 148 then
+              if i < 146 then
+                if i < 145 then
+                  1430
+                else
+                  1431
+              else
+                if i < 147 then
+                  1431
+                else
+                  1432
+            else
+              if i < 150 then
+                if i < 149 then
+                  1432
+                else
+                  1433
+              else
+                if i < 151 then
+                  1434
+                else
+                  1436
+          else
+            if i < 156 then
+              if i < 154 then
+                if i < 153 then
+                  1438
+                else
+                  1440
+              else
+                if i < 155 then
+                  1442
+                else
+                  1445
+            else
+              if i < 158 then
+                if i < 157 then
+                  1447
+                else
+                  1449
+              else
+                if i < 159 then
+                  1452
+                else
+                  1454
+      else
+        if i < 176 then
+          if i < 168 then
+            if i < 164 then
+              if i < 162 then
+                if i < 161 then
+                  1456
+                else
+                  1458
+              else
+                if i < 163 then
+                  1460
+                else
+                  1463
+            else
+              if i < 166 then
+                if i < 165 then
+                  1465
+                else
+                  1467
+              else
+                if i < 167 then
+                  1469
+                else
+                  1472
+          else
+            if i < 172 then
+              if i < 170 then
+                if i < 169 then
+                  1474
+                else
+                  1476
+              else
+                if i < 171 then
+                  1478
+                else
+                  1481
+            else
+              if i < 174 then
+                if i < 173 then
+                  1483
+                else
+                  1485
+              else
+                if i < 175 then
+                  1487
+                else
+                  1489
+        else
+          if i < 184 then
+            if i < 180 then
+              if i < 178 then
+                if i < 177 then
+                  1491
+                else
+                  1493
+              else
+                if i < 179 then
+                  1496
+                else
+                  1499
+            else
+              if i < 182 then
+                if i < 181 then
+                  1502
+                else
+                  1506
+              else
+                if i < 183 then
+                  1509
+                else
+                  1512
+          else
+            if i < 188 then
+              if i < 186 then
+                if i < 185 then
+                  1515
+                else
+                  1519
+              else
+                if i < 187 then
+                  1522
+                else
+                  1526
+            else
+              if i < 190 then
+                if i < 189 then
+                  1531
+                else
+                  1535
+              else
+                if i < 191 then
+                  1540
+                else
+                  1544
+    else
+      if i < 224 then
+        if i < 208 then
+          if i < 200 then
+            if i < 196 then
+              if i < 194 then
+                if i < 193 then
+                  1549
+                else
+                  1553
+              else
+                if i < 195 then
+                  1557
+                else
+                  1561
+            else
+              if i < 198 then
+                if i < 197 then
+                  1565
+                else
+                  1569
+              else
+                if i < 199 then
+                  1573
+                else
+                  1577
+          else
+            if i < 204 then
+              if i < 202 then
+                if i < 201 then
+                  1582
+                else
+                  1586
+              else
+                if i < 203 then
+                  1590
+                else
+                  1597
+            else
+              if i < 206 then
+                if i < 205 then
+                  1605
+                else
+                  1612
+              else
+                if i < 207 then
+                  1619
+                else
+                  1626
+        else
+          if i < 216 then
+            if i < 212 then
+              if i < 210 then
+                if i < 209 then
+                  1632
+                else
+                  1639
+              else
+                if i < 211 then
+                  1645
+                else
+                  1651
+            else
+              if i < 214 then
+                if i < 213 then
+                  1657
+                else
+                  1664
+              else
+                if i < 215 then
+                  1672
+                else
+                  1681
+          else
+            if i < 220 then
+              if i < 218 then
+                if i < 217 then
+                  1690
+                else
+                  1699
+              else
+                if i < 219 then
+                  1708
+                else
+                  1717
+            else
+              if i < 222 then
+                if i < 221 then
+                  1728
+                else
+                  1740
+              else
+                if i < 223 then
+                  1753
+                else
+                  1766
+      else
+        if i < 240 then
+          if i < 232 then
+            if i < 228 then
+              if i < 226 then
+                if i < 225 then
+                  1782
+                else
+                  1797
+              else
+                if i < 227 then
+                  1811
+                else
+                  1825
+            else
+              if i < 230 then
+                if i < 229 then
+                  1839
+                else
+                  1854
+              else
+                if i < 231 then
+                  1873
+                else
+                  1892
+          else
+            if i < 236 then
+              if i < 234 then
+                if i < 233 then
+                  1911
+                else
+                  1930
+              else
+                if i < 235 then
+                  1951
+                else
+                  1976
+            else
+              if i < 238 then
+                if i < 237 then
+                  1999
+                else
+                  2026
+              else
+                if i < 239 then
+                  2055
+                else
+                  2083
+        else
+          if i < 248 then
+            if i < 244 then
+              if i < 242 then
+                if i < 241 then
+                  2117
+                else
+                  2152
+              else
+                if i < 243 then
+                  2187
+                else
+                  2229
+            else
+              if i < 246 then
+                if i < 245 then
+                  2277
+                else
+                  2327
+              else
+                if i < 247 then
+                  2384
+                else
+                  2450
+          else
+            if i < 252 then
+              if i < 250 then
+                if i < 249 then
+                  2530
+                else
+                  2623
+              else
+                if i < 251 then
+                  2731
+                else
+                  2869
+            else
+              if i < 254 then
+                if i < 253 then
+                  3064
+                else
+                  3336
+              else
+                if i < 255 then
+                  3803
+                else
+                  5000
 
-/-- Symmetric bin-sum index `p_idx i j = min (i + j) (62 - (i + j))` in `Fin 32`. -/
-def p_idx (i j : Fin 32) : Fin 32 :=
-  ⟨min (i.1 + j.1) (62 - (i.1 + j.1)), by omega⟩
+/-- Symmetric bin-sum index `p_idx i j = min (i + j) (510 - (i + j))` in `Fin 256`. -/
+def p_idx (i j : Fin 256) : Fin 256 :=
+  ⟨min (i.1 + j.1) (510 - (i.1 + j.1)), by omega⟩
 
-/-- Scaled kernel entry `M_100 i j = 10 * K_10(p_idx i j) + 2504 - 100 * B_int i j`. -/
-def M_100 (i j : Fin 32) : ℕ :=
-  10 * K_10 (p_idx i j) + 2504 - 100 * B_int i j
+/-- Scaled kernel entry `M_100 i j = K_100(p_idx i j) + 2822 - 100 * B_int i j = 100 * (K_{p(i,j)} - B_ij) + 2822`. -/
+def M_100 (i j : Fin 256) : ℕ :=
+  K_100 (p_idx i j) + 2822 - 100 * B_int i j
 
-/-- Scaled Schur right-hand side constant `R_32_100 = 80 * ∑ H_num - 13000 = 146200`. -/
-def R_32_100 : ℕ := 146200
+/-- Scaled Schur right-hand side constant `R_256_100 = 8 * ∑ H_num - 200 * (220 + 2*116 + 3*36) = 1232784`. -/
+def R_256_100 : ℕ := 1232784
 
-def fin32Sum (g : Fin 32 → ℕ) : ℕ :=
-  (List.finRange 32).foldl (fun acc j => acc + g j) 0
+def fin256Sum (g : Fin 256 → ℕ) : ℕ :=
+  (List.finRange 256).foldl (fun acc j => acc + g j) 0
 
-lemma foldl_add_eq (l : List (Fin 32)) (g : Fin 32 → ℕ) (init : ℕ) :
+lemma foldl_add_eq (l : List (Fin 256)) (g : Fin 256 → ℕ) (init : ℕ) :
     l.foldl (fun acc j => acc + g j) init = init + (l.map g).sum := by
   induction l generalizing init with
   | nil => simp
   | cons a t ih => simp [ih, Nat.add_assoc]
 
-lemma fin32Sum_eq_sum (g : Fin 32 → ℕ) :
-    fin32Sum g = ∑ j : Fin 32, g j := by
-  unfold fin32Sum
+lemma fin256Sum_eq_sum (g : Fin 256 → ℕ) :
+    fin256Sum g = ∑ j : Fin 256, g j := by
+  unfold fin256Sum
   rw [foldl_add_eq, zero_add]
-  have h : (Finset.univ : Finset (Fin 32)).val = (List.finRange 32 : Multiset (Fin 32)) := rfl
+  have h : (Finset.univ : Finset (Fin 256)).val = (List.finRange 256 : Multiset (Fin 256)) := rfl
   rw [Finset.sum, h, Multiset.map_coe, Multiset.sum_coe]
 
-lemma cert_H_ge_45 : ∀ p : Fin 32, 45 ≤ H_num p := by decide
-lemma cert_H_antitone : ∀ p q : Fin 32, p ≤ q → H_num q ≤ H_num p := by decide
-lemma cert_K_antitone : ∀ p q : Fin 32, p ≤ q → K_10 q ≤ K_10 p := by decide
-lemma cert_K_ge_200 : ∀ p : Fin 32, 200 ≤ K_10 p := by decide
-lemma cert_K_exact : ∀ p : Fin 32, 10 * j_int p * j_int p ≤ 2 * j_int p * H_num p := by decide
-lemma cert_j_opt : ∀ p : Fin 32,
-    (2 * H_num p ≤ 20 * j_int p + 10) ∧ (20 * j_int p ≤ 2 * H_num p + 10) := by decide
-lemma cert_W_pos : ∀ i : Fin 32, 0 < W_int i := by decide
-lemma cert_B_le_12 : ∀ i j : Fin 32, B_int i j ≤ 12 := by decide
-lemma cert_R_eq_raw : 80 * fin32Sum H_num = R_32_100 + 13000 := by decide
-lemma cert_R_eq : 80 * (∑ p : Fin 32, H_num p) = R_32_100 + 13000 := by
-  rw [← fin32Sum_eq_sum]; exact cert_R_eq_raw
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 40000 in
+lemma cert_H_ge_450 : ∀ p : Fin 256, 450 ≤ H_num p := by decide
+lemma cert_H_antitone : ∀ p q : Fin 256, p ≤ q → H_num q ≤ H_num p := by decide
+lemma cert_K_antitone : ∀ p q : Fin 256, p ≤ q → K_100 q ≤ K_100 p := by decide
+lemma cert_K_ge_2000 : ∀ p : Fin 256, 2000 ≤ K_100 p := by decide
+lemma cert_K_exact : ∀ p : Fin 256, 100 * j_int p * j_int p ≤ 2 * j_int p * H_num p := by decide
+lemma cert_j_opt : ∀ p : Fin 256,
+    (2 * H_num p ≤ 200 * j_int p + 100) ∧ (200 * j_int p ≤ 2 * H_num p + 100) := by decide
+lemma cert_W_pos : ∀ i : Fin 256, 0 < W_int i := by decide
+lemma cert_B_le_12 : ∀ i j : Fin 256, B_int i j ≤ 12 := by decide
+lemma cert_R_eq_raw : 8 * fin256Sum H_num = R_256_100 + 112000 := by decide
+lemma cert_R_eq : 8 * (∑ p : Fin 256, H_num p) = R_256_100 + 112000 := by
+  rw [← fin256Sum_eq_sum]; exact cert_R_eq_raw
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 40000 in
 lemma cert_schur_rows_raw :
-    ∀ i : Fin 32, fin32Sum (fun j => M_100 i j * W_int j) ≤ R_32_100 * W_int i := by decide
+    ∀ i : Fin 256, fin256Sum (fun j => M_100 i j * W_int j) ≤ R_256_100 * W_int i := by decide
 lemma cert_schur_rows :
-    ∀ i : Fin 32, ∑ j : Fin 32, M_100 i j * W_int j ≤ R_32_100 * W_int i := by
-  intro i; rw [← fin32Sum_eq_sum]; exact cert_schur_rows_raw i
+    ∀ i : Fin 256, ∑ j : Fin 256, M_100 i j * W_int j ≤ R_256_100 * W_int i := by
+  intro i; rw [← fin256Sum_eq_sum]; exact cert_schur_rows_raw i
 
-/-- Pointwise quadratic gap inequality: `d^2 ≥ 2 * (H_num p / 10) * d - (K_10 p / 10) + e4 d`
-for every `p : Fin 32` and every positive integer `d ≥ 1`. -/
-lemma pointwise_gap_quad (p : Fin 32) {d : ℕ} (hd : 1 ≤ d) :
-    2 * ((H_num p : ℝ) / 10) * (d : ℝ) - ((K_10 p : ℝ) / 10) + (e4 d : ℝ) ≤ (d : ℝ) ^ 2 := by
-  have hK_eq : (K_10 p : ℝ) = 2 * (j_int p : ℝ) * (H_num p : ℝ) - 10 * (j_int p : ℝ) ^ 2 := by
-    unfold K_10
+/-- Pointwise quadratic gap inequality: `d^2 ≥ 2 * (H_num p / 100) * d - (K_100 p / 100) + e4 d`
+for every `p : Fin 256` and every positive integer `d ≥ 1`. -/
+lemma pointwise_gap_quad (p : Fin 256) {d : ℕ} (hd : 1 ≤ d) :
+    2 * ((H_num p : ℝ) / 100) * (d : ℝ) - ((K_100 p : ℝ) / 100) + (e4 d : ℝ) ≤ (d : ℝ) ^ 2 := by
+  have hK_eq : (K_100 p : ℝ) = 2 * (j_int p : ℝ) * (H_num p : ℝ) - 100 * (j_int p : ℝ) ^ 2 := by
+    unfold K_100
     have hle := cert_K_exact p
     rw [Nat.cast_sub hle]; push_cast; ring
-  have hH45 : (45 : ℝ) ≤ (H_num p : ℝ) := by exact_mod_cast cert_H_ge_45 p
+  have hH450 : (450 : ℝ) ≤ (H_num p : ℝ) := by exact_mod_cast cert_H_ge_450 p
   have hj_opt := cert_j_opt p
-  have hj1 : 2 * (H_num p : ℝ) ≤ 20 * (j_int p : ℝ) + 10 := by exact_mod_cast hj_opt.1
-  have hj2 : 20 * (j_int p : ℝ) ≤ 2 * (H_num p : ℝ) + 10 := by exact_mod_cast hj_opt.2
+  have hj1 : 2 * (H_num p : ℝ) ≤ 200 * (j_int p : ℝ) + 100 := by exact_mod_cast hj_opt.1
+  have hj2 : 200 * (j_int p : ℝ) ≤ 2 * (H_num p : ℝ) + 100 := by exact_mod_cast hj_opt.2
   -- For every natural m : 2 * (H/10) * m - m^2 ≤ K/10, i.e. the integer quadratic
   -- m ↦ 2*(H/10)*m - m^2 is maximized at the nearest integer j = j_int p to H/10.
   have hk_sq_gen : ∀ k : ℕ, ((k : ℕ) : ℝ) ≤ ((k : ℕ) : ℝ) ^ 2 := by
@@ -2687,9 +4986,9 @@ lemma pointwise_gap_quad (p : Fin 32) {d : ℕ} (hd : 1 ≤ d) :
     · simp
     · rw [← Nat.cast_pow, Nat.pow_two]
       exact_mod_cast Nat.le_mul_of_pos_right k hk
-  have hmax : ∀ m : ℕ, 2 * ((H_num p : ℝ) / 10) * (m : ℝ) - (m : ℝ) ^ 2 ≤ (K_10 p : ℝ) / 10 := by
+  have hmax : ∀ m : ℕ, 2 * ((H_num p : ℝ) / 100) * (m : ℝ) - (m : ℝ) ^ 2 ≤ (K_100 p : ℝ) / 100 := by
     intro m
-    rw [hK_eq, le_div_iff₀ (by norm_num : (0 : ℝ) < 10)]
+    rw [hK_eq, le_div_iff₀ (by norm_num : (0 : ℝ) < 100)]
     by_cases hmj : j_int p ≤ m
     · -- m = j + k with k ≥ 0: 2*H*k ≤ (20*j + 10)*k ≤ 20*j*k + 10*k^2
       have hk_nn : (0 : ℝ) ≤ ((m - j_int p : ℕ) : ℝ) := Nat.cast_nonneg _
@@ -2721,79 +5020,79 @@ lemma pointwise_gap_quad (p : Fin 32) {d : ℕ} (hd : 1 ≤ d) :
     simp only [Nat.cast_zero, add_zero]
     linarith
 
-/-- Symmetric bin-sum index `gamma64 D x ∈ Fin 64` for `x ∈ [0, 2D]`, folded into `Fin 32`. -/
-def symBin32 (D x : ℕ) : Fin 32 :=
-  let m := min 63 (32 * x / D)
-  ⟨min m (63 - m), by omega⟩
+/-- Symmetric bin-sum index `symBin256 D x ∈ Fin 512` for `x ∈ [0, 2D]`, folded into `Fin 256`. -/
+def symBin256 (D x : ℕ) : Fin 256 :=
+  let m := min 511 (256 * x / D)
+  ⟨min m (511 - m), by omega⟩
 
-lemma symBin32_add_le {D a b : ℕ} (hD : 0 < D) (ha : a ≤ D) (hb : b ≤ D) :
-    p_idx (bin32 D a) (bin32 D b) ≤ symBin32 D (a + b) := by
-  set ia := (bin32 D a).1
-  set ib := (bin32 D b).1
-  set m := min 63 (32 * (a + b) / D)
-  change min (ia + ib) (62 - (ia + ib)) ≤ min m (63 - m)
-  have hba := (bin32_eq_iff hD ha (bin32 D a)).mp rfl
-  have hbb := (bin32_eq_iff hD hb (bin32 D b)).mp rfl
-  have hia_lo : ia * D ≤ 32 * a := (cut32_le_iff (bin32 D a).2).mp hba.1
-  have hib_lo : ib * D ≤ 32 * b := (cut32_le_iff (bin32 D b).2).mp hbb.1
+lemma symBin256_add_le {D a b : ℕ} (hD : 0 < D) (ha : a ≤ D) (hb : b ≤ D) :
+    p_idx (bin256 D a) (bin256 D b) ≤ symBin256 D (a + b) := by
+  set ia := (bin256 D a).1
+  set ib := (bin256 D b).1
+  set m := min 511 (256 * (a + b) / D)
+  change min (ia + ib) (510 - (ia + ib)) ≤ min m (511 - m)
+  have hba := (bin256_eq_iff hD ha (bin256 D a)).mp rfl
+  have hbb := (bin256_eq_iff hD hb (bin256 D b)).mp rfl
+  have hia_lo : ia * D ≤ 256 * a := (cut256_le_iff (bin256 D a).2).mp hba.1
+  have hib_lo : ib * D ≤ 256 * b := (cut256_le_iff (bin256 D b).2).mp hbb.1
   have hm_lo : ia + ib ≤ m := by
-    have h1 : (ia + ib) * D ≤ 32 * (a + b) := by nlinarith
-    have h2 : ia + ib ≤ 32 * (a + b) / D := (Nat.le_div_iff_mul_le hD).mpr h1
-    have h3 : ia + ib ≤ 62 := by have := (bin32 D a).2; have := (bin32 D b).2; omega
+    have h1 : (ia + ib) * D ≤ 256 * (a + b) := by nlinarith
+    have h2 : ia + ib ≤ 256 * (a + b) / D := (Nat.le_div_iff_mul_le hD).mpr h1
+    have h3 : ia + ib ≤ 510 := by have := (bin256 D a).2; have := (bin256 D b).2; omega
     omega
   have hm_hi : m ≤ ia + ib + 1 := by
-    by_cases hboth : ia = 31 ∧ ib = 31
+    by_cases hboth : ia = 255 ∧ ib = 255
     · omega
-    · have hlt_sum : 32 * (a + b) < (ia + ib + 2) * D := by
-        have hba2 : a < cut32 D (ia + 1) := hba.2
-        have hbb2 : b < cut32 D (ib + 1) := hbb.2
-        have hia_hi : 32 * a ≤ (ia + 1) * D ∧ (ia < 31 → 32 * a < (ia + 1) * D) := by
+    · have hlt_sum : 256 * (a + b) < (ia + ib + 2) * D := by
+        have hba2 : a < cut256 D (ia + 1) := hba.2
+        have hbb2 : b < cut256 D (ib + 1) := hbb.2
+        have hia_hi : 256 * a ≤ (ia + 1) * D ∧ (ia < 255 → 256 * a < (ia + 1) * D) := by
           constructor
-          · by_cases h31 : ia < 31
-            · have hnot : ¬ cut32 D (ia + 1) ≤ a := by omega
-              rw [cut32_le_iff (by omega : ia + 1 < 32)] at hnot; omega
-            · have : ia = 31 := by have := (bin32 D a).2; omega
+          · by_cases h31 : ia < 255
+            · have hnot : ¬ cut256 D (ia + 1) ≤ a := by omega
+              rw [cut256_le_iff (by omega : ia + 1 < 256)] at hnot; omega
+            · have : ia = 255 := by have := (bin256 D a).2; omega
               rw [this]; omega
           · intro h31
-            have hnot : ¬ cut32 D (ia + 1) ≤ a := by omega
-            rw [cut32_le_iff (by omega : ia + 1 < 32)] at hnot; omega
-        have hib_hi : 32 * b ≤ (ib + 1) * D ∧ (ib < 31 → 32 * b < (ib + 1) * D) := by
+            have hnot : ¬ cut256 D (ia + 1) ≤ a := by omega
+            rw [cut256_le_iff (by omega : ia + 1 < 256)] at hnot; omega
+        have hib_hi : 256 * b ≤ (ib + 1) * D ∧ (ib < 255 → 256 * b < (ib + 1) * D) := by
           constructor
-          · by_cases h31 : ib < 31
-            · have hnot : ¬ cut32 D (ib + 1) ≤ b := by omega
-              rw [cut32_le_iff (by omega : ib + 1 < 32)] at hnot; omega
-            · have : ib = 31 := by have := (bin32 D b).2; omega
+          · by_cases h31 : ib < 255
+            · have hnot : ¬ cut256 D (ib + 1) ≤ b := by omega
+              rw [cut256_le_iff (by omega : ib + 1 < 256)] at hnot; omega
+            · have : ib = 255 := by have := (bin256 D b).2; omega
               rw [this]; omega
           · intro h31
-            have hnot : ¬ cut32 D (ib + 1) ≤ b := by omega
-            rw [cut32_le_iff (by omega : ib + 1 < 32)] at hnot; omega
-        have hia_lt : ia < 32 := (bin32 D a).2
-        have hib_lt : ib < 32 := (bin32 D b).2
+            have hnot : ¬ cut256 D (ib + 1) ≤ b := by omega
+            rw [cut256_le_iff (by omega : ib + 1 < 256)] at hnot; omega
+        have hia_lt : ia < 256 := (bin256 D a).2
+        have hib_lt : ib < 256 := (bin256 D b).2
         have hmul_eq : (ia + ib + 2) * D = (ia + 1) * D + (ib + 1) * D := by ring
-        by_cases h1 : ia < 31
+        by_cases h1 : ia < 255
         · have := hia_hi.2 h1; have := hib_hi.1; omega
-        · have h2 : ib < 31 := by omega
+        · have h2 : ib < 255 := by omega
           have := hia_hi.1; have := hib_hi.2 h2; omega
-      have hdiv_lt : 32 * (a + b) / D < ia + ib + 2 := (Nat.div_lt_iff_lt_mul hD).mpr hlt_sum
+      have hdiv_lt : 256 * (a + b) / D < ia + ib + 2 := (Nat.div_lt_iff_lt_mul hD).mpr hlt_sum
       omega
   omega
 
 /-- AM–GM Schur test for the certified symmetric positive-weight matrix `M_100`. -/
-lemma schur_amgm_32 (c : Fin 32 → ℝ) :
-    ∑ i : Fin 32, ∑ j : Fin 32, (M_100 i j : ℝ) * c i * c j ≤
-    (R_32_100 : ℝ) * ∑ i : Fin 32, (c i) ^ 2 := by
-  have hsym : ∀ i j : Fin 32, M_100 i j = M_100 j i := by
+lemma schur_amgm_256 (c : Fin 256 → ℝ) :
+    ∑ i : Fin 256, ∑ j : Fin 256, (M_100 i j : ℝ) * c i * c j ≤
+    (R_256_100 : ℝ) * ∑ i : Fin 256, (c i) ^ 2 := by
+  have hsym : ∀ i j : Fin 256, M_100 i j = M_100 j i := by
     intro i j
     unfold M_100 p_idx B_int
-    have hp : (⟨min (i.1 + j.1) (62 - (i.1 + j.1)), by omega⟩ : Fin 32) =
-              ⟨min (j.1 + i.1) (62 - (j.1 + i.1)), by omega⟩ := Fin.ext (by dsimp; omega)
+    have hp : (⟨min (i.1 + j.1) (510 - (i.1 + j.1)), by omega⟩ : Fin 256) =
+              ⟨min (j.1 + i.1) (510 - (j.1 + i.1)), by omega⟩ := Fin.ext (by dsimp; omega)
     have hd : (if i.1 ≤ j.1 then j.1 - i.1 else i.1 - j.1) =
               (if j.1 ≤ i.1 then i.1 - j.1 else j.1 - i.1) := by split_ifs <;> omega
     rw [hp, hd]
-  have hW_pos : ∀ i : Fin 32, (0 : ℝ) < (W_int i : ℝ) := fun i => by exact_mod_cast cert_W_pos i
+  have hW_pos : ∀ i : Fin 256, (0 : ℝ) < (W_int i : ℝ) := fun i => by exact_mod_cast cert_W_pos i
   -- 2 * c i * c j ≤ c i ^ 2 * (W j / W i) + c j ^ 2 * (W i / W j)
-  have h2 : 2 * ∑ i : Fin 32, ∑ j : Fin 32, (M_100 i j : ℝ) * c i * c j ≤
-      ∑ i : Fin 32, ∑ j : Fin 32,
+  have h2 : 2 * ∑ i : Fin 256, ∑ j : Fin 256, (M_100 i j : ℝ) * c i * c j ≤
+      ∑ i : Fin 256, ∑ j : Fin 256,
         (M_100 i j : ℝ) * ((c i) ^ 2 * ((W_int j : ℝ) / (W_int i : ℝ)) +
                            (c j) ^ 2 * ((W_int i : ℝ) / (W_int j : ℝ))) := by
     rw [Finset.mul_sum]
@@ -2817,49 +5116,49 @@ lemma schur_amgm_32 (c : Fin 32 → ℝ) :
     nlinarith
   -- Split RHS into two equal halves by symmetry of M_100
   have hrhs_split :
-      ∑ i : Fin 32, ∑ j : Fin 32,
+      ∑ i : Fin 256, ∑ j : Fin 256,
         (M_100 i j : ℝ) * ((c i) ^ 2 * ((W_int j : ℝ) / (W_int i : ℝ)) +
                            (c j) ^ 2 * ((W_int i : ℝ) / (W_int j : ℝ))) =
-      2 * ∑ i : Fin 32, ((c i) ^ 2 / (W_int i : ℝ)) * ∑ j : Fin 32, (M_100 i j : ℝ) * (W_int j : ℝ) := by
+      2 * ∑ i : Fin 256, ((c i) ^ 2 / (W_int i : ℝ)) * ∑ j : Fin 256, (M_100 i j : ℝ) * (W_int j : ℝ) := by
     simp_rw [mul_add, Finset.sum_add_distrib]
     have hfirst :
-        ∑ i : Fin 32, ∑ j : Fin 32, (M_100 i j : ℝ) * ((c i) ^ 2 * ((W_int j : ℝ) / (W_int i : ℝ))) =
-        ∑ i : Fin 32, ((c i) ^ 2 / (W_int i : ℝ)) * ∑ j : Fin 32, (M_100 i j : ℝ) * (W_int j : ℝ) := by
+        ∑ i : Fin 256, ∑ j : Fin 256, (M_100 i j : ℝ) * ((c i) ^ 2 * ((W_int j : ℝ) / (W_int i : ℝ))) =
+        ∑ i : Fin 256, ((c i) ^ 2 / (W_int i : ℝ)) * ∑ j : Fin 256, (M_100 i j : ℝ) * (W_int j : ℝ) := by
       apply Finset.sum_congr rfl; intro i _
       rw [Finset.mul_sum]; apply Finset.sum_congr rfl; intro j _; ring
     have hsecond :
-        ∑ i : Fin 32, ∑ j : Fin 32, (M_100 i j : ℝ) * ((c j) ^ 2 * ((W_int i : ℝ) / (W_int j : ℝ))) =
-        ∑ i : Fin 32, ((c i) ^ 2 / (W_int i : ℝ)) * ∑ j : Fin 32, (M_100 i j : ℝ) * (W_int j : ℝ) := by
+        ∑ i : Fin 256, ∑ j : Fin 256, (M_100 i j : ℝ) * ((c j) ^ 2 * ((W_int i : ℝ) / (W_int j : ℝ))) =
+        ∑ i : Fin 256, ((c i) ^ 2 / (W_int i : ℝ)) * ∑ j : Fin 256, (M_100 i j : ℝ) * (W_int j : ℝ) := by
       rw [Finset.sum_comm]
       apply Finset.sum_congr rfl; intro j _
       rw [Finset.mul_sum]; apply Finset.sum_congr rfl; intro i _
       rw [hsym i j]; ring
     rw [hfirst, hsecond]; ring
   rw [hrhs_split] at h2
-  have hrow_r : ∀ i : Fin 32,
-      ∑ j : Fin 32, (M_100 i j : ℝ) * (W_int j : ℝ) ≤ (R_32_100 : ℝ) * (W_int i : ℝ) := by
+  have hrow_r : ∀ i : Fin 256,
+      ∑ j : Fin 256, (M_100 i j : ℝ) * (W_int j : ℝ) ≤ (R_256_100 : ℝ) * (W_int i : ℝ) := by
     intro i
     have hnat := cert_schur_rows i
-    have hr : ((∑ j : Fin 32, M_100 i j * W_int j : ℕ) : ℝ) ≤ ((R_32_100 * W_int i : ℕ) : ℝ) := by
+    have hr : ((∑ j : Fin 256, M_100 i j * W_int j : ℕ) : ℝ) ≤ ((R_256_100 * W_int i : ℕ) : ℝ) := by
       exact_mod_cast hnat
     push_cast at hr; exact hr
-  have h3 : ∑ i : Fin 32, ((c i) ^ 2 / (W_int i : ℝ)) * ∑ j : Fin 32, (M_100 i j : ℝ) * (W_int j : ℝ) ≤
-      (R_32_100 : ℝ) * ∑ i : Fin 32, (c i) ^ 2 := by
+  have h3 : ∑ i : Fin 256, ((c i) ^ 2 / (W_int i : ℝ)) * ∑ j : Fin 256, (M_100 i j : ℝ) * (W_int j : ℝ) ≤
+      (R_256_100 : ℝ) * ∑ i : Fin 256, (c i) ^ 2 := by
     rw [Finset.mul_sum]
     apply Finset.sum_le_sum; intro i _
     have hWi := hW_pos i
     have h1 := mul_le_mul_of_nonneg_left (hrow_r i) (div_nonneg (sq_nonneg (c i)) hWi.le)
-    have h2' : ((c i) ^ 2 / (W_int i : ℝ)) * ((R_32_100 : ℝ) * (W_int i : ℝ)) = (R_32_100 : ℝ) * (c i) ^ 2 := by
+    have h2' : ((c i) ^ 2 / (W_int i : ℝ)) * ((R_256_100 : ℝ) * (W_int i : ℝ)) = (R_256_100 : ℝ) * (c i) ^ 2 := by
       have : (W_int i : ℝ) ≠ 0 := ne_of_gt hWi; field_simp
     linarith
   linarith
 
-/-- Step-function dual gap lower bound combining `pointwise_gap_quad`, `band_e4_lower_32`,
-and `schur_amgm_32` for any shifted Sidon set `A0 ⊆ [0, D]` with `0, D ∈ A0`, `D < 2 n^2`. -/
-lemma Q_ge_25_of_small_diam {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D : ℕ}
+/-- Step-function dual gap lower bound combining `pointwise_gap_quad`, `band_e4_lower_256`,
+and `schur_amgm_256` for any shifted Sidon set `A0 ⊆ [0, D]` with `0, D ∈ A0`, `D < 2 n^2`. -/
+lemma Q_ge_2819_of_small_diam {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D : ℕ}
     (h0 : 0 ∈ A0) (hD_mem : D ∈ A0) (hD : ∀ a ∈ A0, a ≤ D)
-    (hn : 10 ^ 32 ≤ A0.card) (hD_lt : D < 2 * A0.card ^ 2) :
-    (25 : ℝ) ≤ Q A0 := by
+    (hn : 10 ^ 36 ≤ A0.card) (hD_lt : D < 2 * A0.card ^ 2) :
+    (2819 / 100 : ℝ) ≤ Q A0 := by
   let n := A0.card
   let S := A0 + A0
   have hne : A0.Nonempty := ⟨0, h0⟩
@@ -2882,24 +5181,24 @@ lemma Q_ge_25_of_small_diam {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D :
     · rcases Finset.mem_add.mp (S.max'_mem hS) with ⟨a, ha, b, hb, hab⟩
       have := hD a ha; have := hD b hb; omega
     · exact S.le_max' (2 * D) (Finset.mem_add.mpr ⟨D, hD_mem, D, hD_mem, by omega⟩)
-  -- For each gap r < S.card - 1, choose evaluation index m_r ∈ Fin 32:
-  -- if s_{r+1} ≤ D -> symBin32 D s_r; if D ≤ s_r -> symBin32 D s_{r+1};
-  -- if s_r < D < s_{r+1} -> min (symBin32 D s_r) (symBin32 D s_{r+1}) (gives max H since H is antitone!)
-  let mIdx : ℕ → Fin 32 := fun r =>
+  -- For each gap r < S.card - 1, choose evaluation index m_r ∈ Fin 256:
+  -- if s_{r+1} ≤ D -> symBin256 D s_r; if D ≤ s_r -> symBin256 D s_{r+1};
+  -- if s_r < D < s_{r+1} -> min (symBin256 D s_r) (symBin256 D s_{r+1}) (gives max H since H is antitone!)
+  let mIdx : ℕ → Fin 256 := fun r =>
     if h : r + 1 < S.card then
       let s0 := sortedVal S ⟨r, Nat.lt_of_succ_lt h⟩
       let s1 := sortedVal S ⟨r + 1, h⟩
-      if s1 ≤ D then symBin32 D s0
-      else if D ≤ s0 then symBin32 D s1
-      else min (symBin32 D s0) (symBin32 D s1)
-    else ⟨31, by omega⟩
+      if s1 ≤ D then symBin256 D s0
+      else if D ≤ s0 then symBin256 D s1
+      else min (symBin256 D s0) (symBin256 D s1)
+    else ⟨255, by omega⟩
   -- Pointwise gap bound summed over all r ∈ range (S.card - 1):
   have hgap_pt :
       ∑ r ∈ Finset.range (S.card - 1),
         (if h : r + 1 < S.card then
-          2 * ((H_num (mIdx r) : ℝ) / 10) *
+          2 * ((H_num (mIdx r) : ℝ) / 100) *
             ((sortedVal S ⟨r + 1, h⟩ - sortedVal S ⟨r, Nat.lt_of_succ_lt h⟩ : ℕ) : ℝ) -
-          ((K_10 (mIdx r) : ℝ) / 10) +
+          ((K_100 (mIdx r) : ℝ) / 100) +
           (e4 (sortedVal S ⟨r + 1, h⟩ - sortedVal S ⟨r, Nat.lt_of_succ_lt h⟩) : ℝ)
         else 0) ≤ gapSqSum S := by
     unfold gapSqSum
@@ -2913,24 +5212,24 @@ lemma Q_ge_25_of_small_diam {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D :
         omega
       exact pointwise_gap_quad (mIdx r) hd1
     · rw [dif_neg hlt, dif_neg hlt]
-  -- Step A: Lower bound ∑_r 2 * (H_num (mIdx r)/10) * d_r ≥ (4 * D / 32) * ∑_{p : Fin 32} (H_num p / 10)
+  -- Step A: Lower bound ∑_r 2 * (H_num (mIdx r)/100) * d_r ≥ (4 * D / 256) * ∑_{p : Fin 256} (H_num p / 100)
   have hH_lower :
-      (4 * (D : ℝ) / 32) * ∑ p : Fin 32, ((H_num p : ℝ) / 10) ≤
+      (4 * (D : ℝ) / 256) * ∑ p : Fin 256, ((H_num p : ℝ) / 100) ≤
       ∑ r ∈ Finset.range (S.card - 1),
         if h : r + 1 < S.card then
-          2 * ((H_num (mIdx r) : ℝ) / 10) *
+          2 * ((H_num (mIdx r) : ℝ) / 100) *
             ((sortedVal S ⟨r + 1, h⟩ - sortedVal S ⟨r, Nat.lt_of_succ_lt h⟩ : ℕ) : ℝ)
         else 0 := by
-    -- Partition [0, 2D] into 64 bins [k * (D/32), (k+1) * (D/32)] with step value H_num (min k (63 - k)) / 10
-    let stepH : Fin 64 → ℝ := fun k => (H_num ⟨min k.1 (63 - k.1), by omega⟩ : ℝ) / 10
-    let binU : ℕ → ℝ := fun k => (k : ℝ) * ((D : ℝ) / 32)
-    let binV : ℕ → ℝ := fun k => ((k + 1 : ℕ) : ℝ) * ((D : ℝ) / 32)
-    -- For each gap r and each k < 64 with overlap > 0, stepH k ≤ H_num (mIdx r) / 10!
+    -- Partition [0, 2D] into 512 bins [k * (D/256), (k+1) * (D/256)] with step value H_num (min k (511 - k)) / 100
+    let stepH : Fin 512 → ℝ := fun k => (H_num ⟨min k.1 (511 - k.1), by omega⟩ : ℝ) / 100
+    let binU : ℕ → ℝ := fun k => (k : ℝ) * ((D : ℝ) / 256)
+    let binV : ℕ → ℝ := fun k => ((k + 1 : ℕ) : ℝ) * ((D : ℝ) / 256)
+    -- For each gap r and each k < 512 with overlap > 0, stepH k ≤ H_num (mIdx r) / 100!
     have hgap_H_ge : ∀ r ∈ Finset.range (S.card - 1), ∀ (hlt : r + 1 < S.card),
-        ∑ k : Fin 64,
+        ∑ k : Fin 512,
           stepH k * overlap (sortedVal S ⟨r, Nat.lt_of_succ_lt hlt⟩ : ℝ)
                             (sortedVal S ⟨r + 1, hlt⟩ : ℝ) (binU k.1) (binV k.1) ≤
-        ((H_num (mIdx r) : ℝ) / 10) *
+        ((H_num (mIdx r) : ℝ) / 100) *
           ((sortedVal S ⟨r + 1, hlt⟩ - sortedVal S ⟨r, Nat.lt_of_succ_lt hlt⟩ : ℕ) : ℝ) := by
       intro r _ hlt
       set s0 := sortedVal S ⟨r, Nat.lt_of_succ_lt hlt⟩
@@ -2938,13 +5237,13 @@ lemma Q_ge_25_of_small_diam {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D :
       have hs01 : s0 < s1 := sortedVal_strictMono S (show (⟨r, _⟩ : Fin S.card) < ⟨r + 1, hlt⟩ by
         change r < r + 1; omega)
       have hs01_r : (s0 : ℝ) ≤ (s1 : ℝ) := by exact_mod_cast hs01.le
-      have hterm_le : ∀ k : Fin 64,
+      have hterm_le : ∀ k : Fin 512,
           stepH k * overlap (s0 : ℝ) (s1 : ℝ) (binU k.1) (binV k.1) ≤
-          ((H_num (mIdx r) : ℝ) / 10) * overlap (s0 : ℝ) (s1 : ℝ) (binU k.1) (binV k.1) := by
+          ((H_num (mIdx r) : ℝ) / 100) * overlap (s0 : ℝ) (s1 : ℝ) (binU k.1) (binV k.1) := by
         intro k
         by_cases hov : 0 < overlap (s0 : ℝ) (s1 : ℝ) (binU k.1) (binV k.1)
         · apply mul_le_mul_of_nonneg_right _ (overlap_nonneg _ _ _ _)
-          -- 0 < overlap => s0 < binV k = (k+1)*D/32 AND binU k = k*D/32 < s1
+          -- 0 < overlap => s0 < binV k = (k+1)*D/256 AND binU k = k*D/256 < s1
           have hpos : 0 < min (s1 : ℝ) (binV k.1) - max (s0 : ℝ) (binU k.1) := by
             unfold overlap at hov
             by_contra hle; push Not at hle; rw [max_eq_left hle] at hov; linarith
@@ -2952,64 +5251,64 @@ lemma Q_ge_25_of_small_diam {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D :
             linarith [min_le_right (s1 : ℝ) (binV k.1), le_max_left (s0 : ℝ) (binU k.1)]
           have hU_lt_s1 : binU k.1 < (s1 : ℝ) := by
             linarith [min_le_left (s1 : ℝ) (binV k.1), le_max_right (s0 : ℝ) (binU k.1)]
-          have h32_s0 : 32 * s0 < (k.1 + 1) * D := by
-            have h1 : 32 * (s0 : ℝ) < ((k.1 + 1 : ℕ) : ℝ) * (D : ℝ) := by
+          have h32_s0 : 256 * s0 < (k.1 + 1) * D := by
+            have h1 : 256 * (s0 : ℝ) < ((k.1 + 1 : ℕ) : ℝ) * (D : ℝ) := by
               dsimp only [binV] at hs0_lt_V; linarith
-            have h2 : ((32 * s0 : ℕ) : ℝ) < (((k.1 + 1) * D : ℕ) : ℝ) := by
+            have h2 : ((256 * s0 : ℕ) : ℝ) < (((k.1 + 1) * D : ℕ) : ℝ) := by
               rw [Nat.cast_mul, Nat.cast_mul]; push_cast at h1 ⊢; linarith
             exact_mod_cast h2
-          have h32_s1 : k.1 * D < 32 * s1 := by
-            have h1 : (k.1 : ℝ) * (D : ℝ) < 32 * (s1 : ℝ) := by
+          have h32_s1 : k.1 * D < 256 * s1 := by
+            have h1 : (k.1 : ℝ) * (D : ℝ) < 256 * (s1 : ℝ) := by
               dsimp only [binU] at hU_lt_s1; linarith
-            have h2 : ((k.1 * D : ℕ) : ℝ) < ((32 * s1 : ℕ) : ℝ) := by
+            have h2 : ((k.1 * D : ℕ) : ℝ) < ((256 * s1 : ℕ) : ℝ) := by
               rw [Nat.cast_mul, Nat.cast_mul]; push_cast at h1 ⊢; linarith
             exact_mod_cast h2
-          have hdiv_s0 : 32 * s0 / D ≤ k.1 := by
+          have hdiv_s0 : 256 * s0 / D ≤ k.1 := by
             have := (Nat.div_lt_iff_lt_mul hD_pos).mpr h32_s0; omega
-          have hdiv_s1 : k.1 ≤ 32 * s1 / D :=
+          have hdiv_s1 : k.1 ≤ 256 * s1 / D :=
             (Nat.le_div_iff_mul_le hD_pos).mpr (le_of_lt h32_s1)
-          -- Show mIdx r ≤ ⟨min k.1 (63 - k.1), _⟩ so H_num (min k (63-k)) ≤ H_num (mIdx r)!
-          have hidx_le : mIdx r ≤ ⟨min k.1 (63 - k.1), by omega⟩ := by
-            change (mIdx r).1 ≤ min k.1 (63 - k.1)
+          -- Show mIdx r ≤ ⟨min k.1 (511 - k.1), _⟩ so H_num (min k (511-k)) ≤ H_num (mIdx r)!
+          have hidx_le : mIdx r ≤ ⟨min k.1 (511 - k.1), by omega⟩ := by
+            change (mIdx r).1 ≤ min k.1 (511 - k.1)
             dsimp only [mIdx]
             rw [dif_pos hlt]
-            change (if s1 ≤ D then symBin32 D s0 else if D ≤ s0 then symBin32 D s1 else min (symBin32 D s0) (symBin32 D s1)).1 ≤
-              min k.1 (63 - k.1)
+            change (if s1 ≤ D then symBin256 D s0 else if D ≤ s0 then symBin256 D s1 else min (symBin256 D s0) (symBin256 D s1)).1 ≤
+              min k.1 (511 - k.1)
             split_ifs with h1 h2
-            · -- s1 ≤ D => k * D < 32 * s1 ≤ 32 * D => k ≤ 31, and 32*s0/D ≤ k ≤ 31
-              have hk31 : k.1 ≤ 31 := by nlinarith
-              dsimp only [symBin32]; omega
-            · -- D ≤ s0 => 32 * D ≤ 32 * s0 < (k+1) * D => 32 ≤ k, and k ≤ 32*s1/D
-              have hk32 : 32 ≤ k.1 := by nlinarith
-              dsimp only [symBin32]; omega
-            · -- s0 < D < s1: if k ≤ 31 then 32*s0/D ≤ k (and ≤ 31); if 32 ≤ k then k ≤ 32*s1/D
-              have hmin_val : (min (symBin32 D s0) (symBin32 D s1)).1 =
-                  min (symBin32 D s0).1 (symBin32 D s1).1 := rfl
+            · -- s1 ≤ D => k * D < 256 * s1 ≤ 256 * D => k ≤ 255, and 256*s0/D ≤ k ≤ 255
+              have hk31 : k.1 ≤ 255 := by nlinarith
+              dsimp only [symBin256]; omega
+            · -- D ≤ s0 => 256 * D ≤ 256 * s0 < (k+1) * D => 256 ≤ k, and k ≤ 256*s1/D
+              have hk32 : 256 ≤ k.1 := by nlinarith
+              dsimp only [symBin256]; omega
+            · -- s0 < D < s1: if k ≤ 255 then 256*s0/D ≤ k (and ≤ 255); if 256 ≤ k then k ≤ 256*s1/D
+              have hmin_val : (min (symBin256 D s0) (symBin256 D s1)).1 =
+                  min (symBin256 D s0).1 (symBin256 D s1).1 := rfl
               rw [hmin_val]
-              dsimp only [symBin32]
-              have hs0_lt32 : 32 * s0 / D ≤ 31 := by
-                have : 32 * s0 < 32 * D := by omega
+              dsimp only [symBin256]
+              have hs0_lt32 : 256 * s0 / D ≤ 255 := by
+                have : 256 * s0 < 256 * D := by omega
                 have := (Nat.div_lt_iff_lt_mul hD_pos).mpr this; omega
-              have hs1_ge32 : 32 ≤ 32 * s1 / D := by
+              have hs1_ge32 : 256 ≤ 256 * s1 / D := by
                 exact (Nat.le_div_iff_mul_le hD_pos).mpr (by omega)
               omega
-          have hH_le : H_num ⟨min k.1 (63 - k.1), by omega⟩ ≤ H_num (mIdx r) :=
+          have hH_le : H_num ⟨min k.1 (511 - k.1), by omega⟩ ≤ H_num (mIdx r) :=
             cert_H_antitone _ _ hidx_le
           dsimp only [stepH]
           apply div_le_div_of_nonneg_right (by exact_mod_cast hH_le) (by norm_num)
         · have hzero : overlap (s0 : ℝ) (s1 : ℝ) (binU k.1) (binV k.1) = 0 :=
             le_antisymm (by push Not at hov; exact hov) (overlap_nonneg _ _ _ _)
           rw [hzero, mul_zero, mul_zero]
-      calc ∑ k : Fin 64, stepH k * overlap (s0 : ℝ) (s1 : ℝ) (binU k.1) (binV k.1)
-          ≤ ∑ k : Fin 64, ((H_num (mIdx r) : ℝ) / 10) * overlap (s0 : ℝ) (s1 : ℝ) (binU k.1) (binV k.1) :=
+      calc ∑ k : Fin 512, stepH k * overlap (s0 : ℝ) (s1 : ℝ) (binU k.1) (binV k.1)
+          ≤ ∑ k : Fin 512, ((H_num (mIdx r) : ℝ) / 100) * overlap (s0 : ℝ) (s1 : ℝ) (binU k.1) (binV k.1) :=
             Finset.sum_le_sum (fun k _ => hterm_le k)
-        _ = ((H_num (mIdx r) : ℝ) / 10) * ∑ k : Fin 64, overlap (s0 : ℝ) (s1 : ℝ) (binU k.1) (binV k.1) :=
+        _ = ((H_num (mIdx r) : ℝ) / 100) * ∑ k : Fin 512, overlap (s0 : ℝ) (s1 : ℝ) (binU k.1) (binV k.1) :=
             (Finset.mul_sum _ _ _).symm
-        _ ≤ ((H_num (mIdx r) : ℝ) / 10) * ((s1 : ℝ) - (s0 : ℝ)) := by
+        _ ≤ ((H_num (mIdx r) : ℝ) / 100) * ((s1 : ℝ) - (s0 : ℝ)) := by
             apply mul_le_mul_of_nonneg_left _ (by positivity)
             have hsum_fin :
-                ∑ k : Fin 64, overlap (s0 : ℝ) (s1 : ℝ) (binU k.1) (binV k.1) =
-                ∑ k ∈ Finset.range 64, overlap (s0 : ℝ) (s1 : ℝ) (binU k) (binV k) := by
+                ∑ k : Fin 512, overlap (s0 : ℝ) (s1 : ℝ) (binU k.1) (binV k.1) =
+                ∑ k ∈ Finset.range 512, overlap (s0 : ℝ) (s1 : ℝ) (binU k) (binV k) := by
               refine Finset.sum_bij (fun k _ => k.1) ?_ ?_ ?_ ?_
               · intro k _; exact Finset.mem_range.mpr k.2
               · intro a _ b _ h; exact Fin.ext h
@@ -3017,41 +5316,41 @@ lemma Q_ge_25_of_small_diam {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D :
               · intro k _; rfl
             rw [hsum_fin]
             exact sum_overlap_disjoint_le_sub hs01_r
-              (fun k _ => by dsimp only [binU, binV]; push_cast; linarith [div_nonneg hD_pos_r.le (by norm_num : (0 : ℝ) ≤ 32)])
+              (fun k _ => by dsimp only [binU, binV]; push_cast; linarith [div_nonneg hD_pos_r.le (by norm_num : (0 : ℝ) ≤ 256)])
               (fun k _ => by dsimp only [binU, binV]; exact le_refl _)
-        _ = ((H_num (mIdx r) : ℝ) / 10) * ((s1 - s0 : ℕ) : ℝ) := by rw [Nat.cast_sub hs01.le]
-    -- Sum over r and swap with k : Fin 64!
+        _ = ((H_num (mIdx r) : ℝ) / 100) * ((s1 - s0 : ℕ) : ℝ) := by rw [Nat.cast_sub hs01.le]
+    -- Sum over r and swap with k : Fin 512!
     have hswap_sum :
-        ∑ k : Fin 64, stepH k * ((D : ℝ) / 32) ≤
+        ∑ k : Fin 512, stepH k * ((D : ℝ) / 256) ≤
         ∑ r ∈ Finset.range (S.card - 1),
           if h : r + 1 < S.card then
-            ((H_num (mIdx r) : ℝ) / 10) *
+            ((H_num (mIdx r) : ℝ) / 100) *
               ((sortedVal S ⟨r + 1, h⟩ - sortedVal S ⟨r, Nat.lt_of_succ_lt h⟩ : ℕ) : ℝ)
           else 0 := by
-      have hbin_eq : ∀ k : Fin 64,
+      have hbin_eq : ∀ k : Fin 512,
           ∑ r ∈ Finset.range (S.card - 1),
             (if h : r + 1 < S.card then
               overlap (sortedVal S ⟨r, Nat.lt_of_succ_lt h⟩ : ℝ) (sortedVal S ⟨r + 1, h⟩ : ℝ) (binU k.1) (binV k.1)
-            else 0) = (D : ℝ) / 32 := by
+            else 0) = (D : ℝ) / 256 := by
         intro k
         have hsum := sum_overlap_gaps_eq hS
           (u := binU k.1) (v := binV k.1)
           (by rw [hminS]; dsimp only [binU]; simp only [Nat.cast_zero]; positivity)
-          (by dsimp only [binU, binV]; push_cast; linarith [div_nonneg hD_pos_r.le (by norm_num : (0 : ℝ) ≤ 32)])
+          (by dsimp only [binU, binV]; push_cast; linarith [div_nonneg hD_pos_r.le (by norm_num : (0 : ℝ) ≤ 256)])
           (by rw [hmaxS]; dsimp only [binV]; push_cast
-              have hk64 : (k.1 : ℝ) + 1 ≤ 64 := by exact_mod_cast (show k.1 + 1 ≤ 64 by omega)
+              have hk64 : (k.1 : ℝ) + 1 ≤ 512 := by exact_mod_cast (show k.1 + 1 ≤ 512 by omega)
               nlinarith)
         rw [hsum]
         dsimp only [binU, binV]; push_cast; ring
-      calc ∑ k : Fin 64, stepH k * ((D : ℝ) / 32)
-          = ∑ k : Fin 64, stepH k *
+      calc ∑ k : Fin 512, stepH k * ((D : ℝ) / 256)
+          = ∑ k : Fin 512, stepH k *
               ∑ r ∈ Finset.range (S.card - 1),
                 (if h : r + 1 < S.card then
                   overlap (sortedVal S ⟨r, Nat.lt_of_succ_lt h⟩ : ℝ) (sortedVal S ⟨r + 1, h⟩ : ℝ) (binU k.1) (binV k.1)
                 else 0) := by
             apply Finset.sum_congr rfl; intro k _; rw [hbin_eq k]
         _ = ∑ r ∈ Finset.range (S.card - 1),
-              ∑ k : Fin 64,
+              ∑ k : Fin 512,
                 stepH k *
                   (if h : r + 1 < S.card then
                     overlap (sortedVal S ⟨r, Nat.lt_of_succ_lt h⟩ : ℝ) (sortedVal S ⟨r + 1, h⟩ : ℝ) (binU k.1) (binV k.1)
@@ -3059,45 +5358,45 @@ lemma Q_ge_25_of_small_diam {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D :
             simp_rw [Finset.mul_sum]; rw [Finset.sum_comm]
         _ ≤ ∑ r ∈ Finset.range (S.card - 1),
               if h : r + 1 < S.card then
-                ((H_num (mIdx r) : ℝ) / 10) *
+                ((H_num (mIdx r) : ℝ) / 100) *
                   ((sortedVal S ⟨r + 1, h⟩ - sortedVal S ⟨r, Nat.lt_of_succ_lt h⟩ : ℕ) : ℝ)
               else 0 := by
             apply Finset.sum_le_sum; intro r hr
             by_cases hlt : r + 1 < S.card
             · simp only [dif_pos hlt]; exact hgap_H_ge r hr hlt
             · simp [dif_neg hlt]
-    -- Symmetry of stepH on Fin 64: ∑_{k : Fin 64} stepH k = 2 * ∑_{p : Fin 32} H_num p / 10
-    have h64_eq : ∑ k : Fin 64, stepH k = 2 * ∑ p : Fin 32, ((H_num p : ℝ) / 10) := by
-      have hsplit : ∑ k : Fin 64, stepH k =
-          ∑ k ∈ Finset.range 64, (if hk : k < 64 then stepH ⟨k, hk⟩ else 0) := by
+    -- Symmetry of stepH on Fin 512: ∑_{k : Fin 512} stepH k = 2 * ∑_{p : Fin 256} H_num p / 100
+    have h512_eq : ∑ k : Fin 512, stepH k = 2 * ∑ p : Fin 256, ((H_num p : ℝ) / 100) := by
+      have hsplit : ∑ k : Fin 512, stepH k =
+          ∑ k ∈ Finset.range 512, (if hk : k < 512 then stepH ⟨k, hk⟩ else 0) := by
         refine Finset.sum_bij (fun k _ => k.1) ?_ ?_ ?_ ?_
         · intro k _; exact Finset.mem_range.mpr k.2
         · intro a _ b _ h; exact Fin.ext h
         · intro k hk; exact ⟨⟨k, Finset.mem_range.mp hk⟩, Finset.mem_univ _, rfl⟩
         · intro k _; simp [k.2]
       rw [hsplit]
-      have hr64 : Finset.range 64 = Finset.range (32 + 32) := rfl
+      have hr64 : Finset.range 512 = Finset.range (256 + 256) := rfl
       rw [hr64, Finset.sum_range_add]
-      have hleft : ∑ k ∈ Finset.range 32, (if hk : k < 64 then stepH ⟨k, hk⟩ else 0) =
-          ∑ p : Fin 32, ((H_num p : ℝ) / 10) := by
+      have hleft : ∑ k ∈ Finset.range 256, (if hk : k < 512 then stepH ⟨k, hk⟩ else 0) =
+          ∑ p : Fin 256, ((H_num p : ℝ) / 100) := by
         refine Finset.sum_bij (fun k hk => ⟨k, Finset.mem_range.mp hk⟩) ?_ ?_ ?_ ?_
         · intro _ _; exact Finset.mem_univ _
         · intro a _ b _ h; exact congrArg Fin.val h
         · intro p _; exact ⟨p.1, Finset.mem_range.mpr p.2, Fin.ext rfl⟩
         · intro k hk
-          have hk32 : k < 32 := Finset.mem_range.mp hk
+          have hk32 : k < 256 := Finset.mem_range.mp hk
           rw [dif_pos (by omega)]
           dsimp only [stepH]
           congr 3; apply Fin.ext; dsimp; omega
-      have hright : ∑ k ∈ Finset.range 32, (if hk : 32 + k < 64 then stepH ⟨32 + k, hk⟩ else 0) =
-          ∑ p : Fin 32, ((H_num p : ℝ) / 10) := by
-        refine Finset.sum_bij (fun k hk => ⟨31 - k, by have := Finset.mem_range.mp hk; omega⟩) ?_ ?_ ?_ ?_
+      have hright : ∑ k ∈ Finset.range 256, (if hk : 256 + k < 512 then stepH ⟨256 + k, hk⟩ else 0) =
+          ∑ p : Fin 256, ((H_num p : ℝ) / 100) := by
+        refine Finset.sum_bij (fun k hk => ⟨255 - k, by have := Finset.mem_range.mp hk; omega⟩) ?_ ?_ ?_ ?_
         · intro _ _; exact Finset.mem_univ _
         · intro a ha b hb h; rw [Finset.mem_range] at ha hb
           have hv := congrArg Fin.val h; dsimp at hv; omega
-        · intro p _; refine ⟨31 - p.1, Finset.mem_range.mpr (by omega), Fin.ext (by dsimp; omega)⟩
+        · intro p _; refine ⟨255 - p.1, Finset.mem_range.mpr (by omega), Fin.ext (by dsimp; omega)⟩
         · intro k hk
-          have hk32 : k < 32 := Finset.mem_range.mp hk
+          have hk32 : k < 256 := Finset.mem_range.mp hk
           rw [dif_pos (by omega)]
           dsimp only [stepH]
           congr 3; apply Fin.ext; dsimp; omega
@@ -3105,29 +5404,29 @@ lemma Q_ge_25_of_small_diam {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D :
     have hmul2 :
         2 * ∑ r ∈ Finset.range (S.card - 1),
           (if h : r + 1 < S.card then
-            ((H_num (mIdx r) : ℝ) / 10) *
+            ((H_num (mIdx r) : ℝ) / 100) *
               ((sortedVal S ⟨r + 1, h⟩ - sortedVal S ⟨r, Nat.lt_of_succ_lt h⟩ : ℕ) : ℝ)
           else 0) =
         ∑ r ∈ Finset.range (S.card - 1),
           (if h : r + 1 < S.card then
-            2 * ((H_num (mIdx r) : ℝ) / 10) *
+            2 * ((H_num (mIdx r) : ℝ) / 100) *
               ((sortedVal S ⟨r + 1, h⟩ - sortedVal S ⟨r, Nat.lt_of_succ_lt h⟩ : ℕ) : ℝ)
           else 0) := by
       rw [Finset.mul_sum]; apply Finset.sum_congr rfl; intro r _; split_ifs <;> ring
     rw [← hmul2]
-    have hL : ∑ k : Fin 64, stepH k * ((D : ℝ) / 32) = (2 * (D : ℝ) / 32) * ∑ p : Fin 32, ((H_num p : ℝ) / 10) := by
-      rw [← Finset.sum_mul, h64_eq]; ring
+    have hL : ∑ k : Fin 512, stepH k * ((D : ℝ) / 256) = (2 * (D : ℝ) / 256) * ∑ p : Fin 256, ((H_num p : ℝ) / 100) := by
+      rw [← Finset.sum_mul, h512_eq]; ring
     linarith
-  -- Step B: Upper bound ∑_r K_10 (mIdx r) / 10 ≤ (1/2) * ∑_{a,b ∈ A0} K_10 (p_idx (bin a) (bin b)) / 10 + (n + 2) * (K_10 0 / 10)
+  -- Step B: Upper bound ∑_r K_100 (mIdx r) / 100 ≤ (1/2) * ∑_{a,b ∈ A0} K_100 (p_idx (bin a) (bin b)) / 100 + (n + 2) * (K_100 0 / 100)
   have hK_upper :
       ∑ r ∈ Finset.range (S.card - 1),
-        (if h : r + 1 < S.card then ((K_10 (mIdx r) : ℝ) / 10) else 0) ≤
+        (if h : r + 1 < S.card then ((K_100 (mIdx r) : ℝ) / 100) else 0) ≤
       (1 / 2 : ℝ) *
-        (∑ i : Fin 32, ∑ j : Fin 32,
-          ((K_10 (p_idx i j) : ℝ) / 10) *
-            ((A0.filter (fun a => bin32 D a = i)).card : ℝ) *
-            ((A0.filter (fun a => bin32 D a = j)).card : ℝ)) +
-      ((n : ℝ) + 2) * ((K_10 ⟨0, by omega⟩ : ℝ) / 10) := by
+        (∑ i : Fin 256, ∑ j : Fin 256,
+          ((K_100 (p_idx i j) : ℝ) / 100) *
+            ((A0.filter (fun a => bin256 D a = i)).card : ℝ) *
+            ((A0.filter (fun a => bin256 D a = j)).card : ℝ)) +
+      ((n : ℝ) + 2) * ((K_100 ⟨0, by omega⟩ : ℝ) / 100) := by
     -- Split r ∈ range (S.card - 1) into left (s_{r+1} ≤ D), right (D ≤ s_r), and straddling (at most 1!)
     let R_left := (Finset.range (S.card - 1)).filter (fun r =>
       if h : r + 1 < S.card then sortedVal S ⟨r + 1, h⟩ ≤ D else False)
@@ -3151,13 +5450,13 @@ lemma Q_ge_25_of_small_diam {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D :
     -- Each r ∈ R_left maps injectively to s_r ∈ S \cap [0, D), and each r ∈ R_right maps injectively to s_{r+1} ∈ S \cap (D, 2D]
     -- so R_left and R_right charge DISJOINT elements of S!
     have hLR_sum :
-        ∑ r ∈ R_left, ((K_10 (mIdx r) : ℝ) / 10) + ∑ r ∈ R_right, ((K_10 (mIdx r) : ℝ) / 10) ≤
-        ∑ s ∈ S, ((K_10 (symBin32 D s) : ℝ) / 10) := by
+        ∑ r ∈ R_left, ((K_100 (mIdx r) : ℝ) / 100) + ∑ r ∈ R_right, ((K_100 (mIdx r) : ℝ) / 100) ≤
+        ∑ s ∈ S, ((K_100 (symBin256 D s) : ℝ) / 100) := by
       let S_lo := S.filter (fun s => s < D)
       let S_hi := S.filter (fun s => D < s)
-      have hL_le : ∑ r ∈ R_left, ((K_10 (mIdx r) : ℝ) / 10) ≤ ∑ s ∈ S_lo, ((K_10 (symBin32 D s) : ℝ) / 10) := by
-        have h1 : ∑ r ∈ R_left, ((K_10 (mIdx r) : ℝ) / 10) =
-            ∑ r ∈ R_left, ((K_10 (symBin32 D (if h : r < S.card then sortedVal S ⟨r, h⟩ else 0)) : ℝ) / 10) := by
+      have hL_le : ∑ r ∈ R_left, ((K_100 (mIdx r) : ℝ) / 100) ≤ ∑ s ∈ S_lo, ((K_100 (symBin256 D s) : ℝ) / 100) := by
+        have h1 : ∑ r ∈ R_left, ((K_100 (mIdx r) : ℝ) / 100) =
+            ∑ r ∈ R_left, ((K_100 (symBin256 D (if h : r < S.card then sortedVal S ⟨r, h⟩ else 0)) : ℝ) / 100) := by
           apply Finset.sum_congr rfl; intro r hr
           simp only [R_left, Finset.mem_filter, Finset.mem_range] at hr
           have hlt : r + 1 < S.card := by omega
@@ -3172,7 +5471,7 @@ lemma Q_ge_25_of_small_diam {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D :
           have h2' : r₂ < S.card := by omega
           dsimp only at heq; rw [dif_pos h1', dif_pos h2'] at heq
           exact congrArg Fin.val (sortedVal_injective S heq)
-        rw [← Finset.sum_image (f := fun s => ((K_10 (symBin32 D s) : ℝ) / 10)) (fun a ha b hb h => hinj ha hb h)]
+        rw [← Finset.sum_image (f := fun s => ((K_100 (symBin256 D s) : ℝ) / 100)) (fun a ha b hb h => hinj ha hb h)]
         apply Finset.sum_le_sum_of_subset_of_nonneg
         · intro s hs
           rw [Finset.mem_image] at hs
@@ -3185,9 +5484,9 @@ lemma Q_ge_25_of_small_diam {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D :
           have hstrict := sortedVal_strictMono S (show (⟨r, hlt0⟩ : Fin S.card) < ⟨r + 1, hlt⟩ by change r < r + 1; omega)
           exact Finset.mem_filter.mpr ⟨sortedVal_mem S ⟨r, hlt0⟩, by omega⟩
         · intro _ _ _; positivity
-      have hR_le : ∑ r ∈ R_right, ((K_10 (mIdx r) : ℝ) / 10) ≤ ∑ s ∈ S_hi, ((K_10 (symBin32 D s) : ℝ) / 10) := by
-        have h1 : ∑ r ∈ R_right, ((K_10 (mIdx r) : ℝ) / 10) =
-            ∑ r ∈ R_right, ((K_10 (symBin32 D (if h : r + 1 < S.card then sortedVal S ⟨r + 1, h⟩ else 0)) : ℝ) / 10) := by
+      have hR_le : ∑ r ∈ R_right, ((K_100 (mIdx r) : ℝ) / 100) ≤ ∑ s ∈ S_hi, ((K_100 (symBin256 D s) : ℝ) / 100) := by
+        have h1 : ∑ r ∈ R_right, ((K_100 (mIdx r) : ℝ) / 100) =
+            ∑ r ∈ R_right, ((K_100 (symBin256 D (if h : r + 1 < S.card then sortedVal S ⟨r + 1, h⟩ else 0)) : ℝ) / 100) := by
           apply Finset.sum_congr rfl; intro r hr
           simp only [R_right, Finset.mem_filter, Finset.mem_range] at hr
           have hlt : r + 1 < S.card := by omega
@@ -3202,7 +5501,7 @@ lemma Q_ge_25_of_small_diam {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D :
           dsimp only at heq; rw [dif_pos h1', dif_pos h2'] at heq
           have hv := congrArg Fin.val (sortedVal_injective S heq)
           dsimp at hv; omega
-        rw [← Finset.sum_image (f := fun s => ((K_10 (symBin32 D s) : ℝ) / 10)) (fun a ha b hb h => hinj ha hb h)]
+        rw [← Finset.sum_image (f := fun s => ((K_100 (symBin256 D s) : ℝ) / 100)) (fun a ha b hb h => hinj ha hb h)]
         apply Finset.sum_le_sum_of_subset_of_nonneg
         · intro s hs
           rw [Finset.mem_image] at hs
@@ -3216,11 +5515,11 @@ lemma Q_ge_25_of_small_diam {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D :
       have hdisj_S : Disjoint S_lo S_hi := by
         rw [Finset.disjoint_left]; intro s h1 h2; simp only [S_lo, S_hi, Finset.mem_filter] at h1 h2; omega
       have hsub_S : S_lo ∪ S_hi ⊆ S := Finset.union_subset (Finset.filter_subset _ _) (Finset.filter_subset _ _)
-      calc ∑ r ∈ R_left, ((K_10 (mIdx r) : ℝ) / 10) + ∑ r ∈ R_right, ((K_10 (mIdx r) : ℝ) / 10)
-          ≤ ∑ s ∈ S_lo, ((K_10 (symBin32 D s) : ℝ) / 10) + ∑ s ∈ S_hi, ((K_10 (symBin32 D s) : ℝ) / 10) :=
+      calc ∑ r ∈ R_left, ((K_100 (mIdx r) : ℝ) / 100) + ∑ r ∈ R_right, ((K_100 (mIdx r) : ℝ) / 100)
+          ≤ ∑ s ∈ S_lo, ((K_100 (symBin256 D s) : ℝ) / 100) + ∑ s ∈ S_hi, ((K_100 (symBin256 D s) : ℝ) / 100) :=
             add_le_add hL_le hR_le
-        _ = ∑ s ∈ S_lo ∪ S_hi, ((K_10 (symBin32 D s) : ℝ) / 10) := (Finset.sum_union hdisj_S).symm
-        _ ≤ ∑ s ∈ S, ((K_10 (symBin32 D s) : ℝ) / 10) :=
+        _ = ∑ s ∈ S_lo ∪ S_hi, ((K_100 (symBin256 D s) : ℝ) / 100) := (Finset.sum_union hdisj_S).symm
+        _ ≤ ∑ s ∈ S, ((K_100 (symBin256 D s) : ℝ) / 100) :=
             Finset.sum_le_sum_of_subset_of_nonneg hsub_S (fun _ _ _ => by positivity)
     -- Bound full sum over range (S.card - 1) by R_left + R_right + R_mid
     have hcover : Finset.range (S.card - 1) ⊆ (R_left ∪ R_right) ∪ R_mid := by
@@ -3233,14 +5532,14 @@ lemma Q_ge_25_of_small_diam {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D :
       · by_cases h2 : D ≤ sortedVal S ⟨r, Nat.lt_of_succ_lt hlt⟩
         · exact Or.inl (Or.inr ⟨hr, h1, h2⟩)
         · exact Or.inr ⟨hr, by omega, by omega⟩
-    have hK_le0 : ∀ p : Fin 32, ((K_10 p : ℝ) / 10) ≤ ((K_10 ⟨0, by omega⟩ : ℝ) / 10) := fun p =>
+    have hK_le0 : ∀ p : Fin 256, ((K_100 p : ℝ) / 100) ≤ ((K_100 ⟨0, by omega⟩ : ℝ) / 100) := fun p =>
       div_le_div_of_nonneg_right (by exact_mod_cast cert_K_antitone ⟨0, by omega⟩ p (Nat.zero_le _)) (by norm_num)
     have htot_r :
-        ∑ r ∈ Finset.range (S.card - 1), (if h : r + 1 < S.card then ((K_10 (mIdx r) : ℝ) / 10) else 0) ≤
-        ∑ s ∈ S, ((K_10 (symBin32 D s) : ℝ) / 10) + ((K_10 ⟨0, by omega⟩ : ℝ) / 10) := by
+        ∑ r ∈ Finset.range (S.card - 1), (if h : r + 1 < S.card then ((K_100 (mIdx r) : ℝ) / 100) else 0) ≤
+        ∑ s ∈ S, ((K_100 (symBin256 D s) : ℝ) / 100) + ((K_100 ⟨0, by omega⟩ : ℝ) / 100) := by
       have h1 :
-          ∑ r ∈ Finset.range (S.card - 1), (if h : r + 1 < S.card then ((K_10 (mIdx r) : ℝ) / 10) else 0) =
-          ∑ r ∈ Finset.range (S.card - 1), ((K_10 (mIdx r) : ℝ) / 10) := by
+          ∑ r ∈ Finset.range (S.card - 1), (if h : r + 1 < S.card then ((K_100 (mIdx r) : ℝ) / 100) else 0) =
+          ∑ r ∈ Finset.range (S.card - 1), ((K_100 (mIdx r) : ℝ) / 100) := by
         apply Finset.sum_congr rfl; intro r hr; rw [Finset.mem_range] at hr; rw [dif_pos (by omega)]
       rw [h1]
       have hsum_union_le : ∀ (A₁ A₂ : Finset ℕ) (g : ℕ → ℝ), (∀ x, 0 ≤ g x) →
@@ -3249,29 +5548,29 @@ lemma Q_ge_25_of_small_diam {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D :
         have h := Finset.sum_union_inter (s₁ := A₁) (s₂ := A₂) (f := g)
         have hnn : 0 ≤ ∑ x ∈ A₁ ∩ A₂, g x := Finset.sum_nonneg (fun x _ => hg x)
         linarith
-      have hsub_le := Finset.sum_le_sum_of_subset_of_nonneg hcover (f := fun r => ((K_10 (mIdx r) : ℝ) / 10))
+      have hsub_le := Finset.sum_le_sum_of_subset_of_nonneg hcover (f := fun r => ((K_100 (mIdx r) : ℝ) / 100))
         (fun _ _ _ => by positivity)
       have hun1 := hsum_union_le (R_left ∪ R_right) R_mid
-        (fun r => ((K_10 (mIdx r) : ℝ) / 10)) (fun _ => by positivity)
+        (fun r => ((K_100 (mIdx r) : ℝ) / 100)) (fun _ => by positivity)
       have hun2 := hsum_union_le R_left R_right
-        (fun r => ((K_10 (mIdx r) : ℝ) / 10)) (fun _ => by positivity)
-      have hmid_le : ∑ r ∈ R_mid, ((K_10 (mIdx r) : ℝ) / 10) ≤ ((K_10 ⟨0, by omega⟩ : ℝ) / 10) := by
-        calc ∑ r ∈ R_mid, ((K_10 (mIdx r) : ℝ) / 10)
-            ≤ ∑ _r ∈ R_mid, ((K_10 ⟨0, by omega⟩ : ℝ) / 10) := Finset.sum_le_sum (fun r _ => hK_le0 _)
-          _ = (R_mid.card : ℝ) * ((K_10 ⟨0, by omega⟩ : ℝ) / 10) := by rw [Finset.sum_const, nsmul_eq_mul]
-          _ ≤ 1 * ((K_10 ⟨0, by omega⟩ : ℝ) / 10) :=
-              mul_le_mul_of_nonneg_right (by exact_mod_cast hR_mid_le1) (by positivity)
-          _ = ((K_10 ⟨0, by omega⟩ : ℝ) / 10) := one_mul _
+        (fun r => ((K_100 (mIdx r) : ℝ) / 100)) (fun _ => by positivity)
+      have hmid_le : ∑ r ∈ R_mid, ((K_100 (mIdx r) : ℝ) / 100) ≤ ((K_100 ⟨0, by omega⟩ : ℝ) / 100) := by
+        calc ∑ r ∈ R_mid, ((K_100 (mIdx r) : ℝ) / 100)
+            ≤ ∑ _r ∈ R_mid, ((K_100 ⟨0, by omega⟩ : ℝ) / 100) := Finset.sum_le_sum (fun r _ => hK_le0 _)
+          _ = (R_mid.card : ℝ) * ((K_100 ⟨0, by omega⟩ : ℝ) / 100) := by rw [Finset.sum_const, nsmul_eq_mul]
+          _ ≤ 1 * ((K_100 ⟨0, by omega⟩ : ℝ) / 100) :=
+              mul_le_mul_of_nonneg_right (by exact_mod_cast hR_mid_le1) (by exact div_nonneg (Nat.cast_nonneg _) (by norm_num))
+          _ = ((K_100 ⟨0, by omega⟩ : ℝ) / 100) := one_mul _
       linarith
     -- Now bound 2 * ∑_{s ∈ S} K(symBin s) ≤ ∑_{a,b ∈ A0} K(p_idx (bin a) (bin b)) + n * K(0)
     have h2S :
-        2 * ∑ s ∈ S, ((K_10 (symBin32 D s) : ℝ) / 10) ≤
-        ∑ p ∈ A0 ×ˢ A0, ((K_10 (p_idx (bin32 D p.1) (bin32 D p.2)) : ℝ) / 10) +
-        (n : ℝ) * ((K_10 ⟨0, by omega⟩ : ℝ) / 10) := by
+        2 * ∑ s ∈ S, ((K_100 (symBin256 D s) : ℝ) / 100) ≤
+        ∑ p ∈ A0 ×ˢ A0, ((K_100 (p_idx (bin256 D p.1) (bin256 D p.2)) : ℝ) / 100) +
+        (n : ℝ) * ((K_100 ⟨0, by omega⟩ : ℝ) / 100) := by
       -- For every s ∈ S: either s = 2a (counted once in A0×A0, add one K(0)), or s = a+b with a ≠ b (counted twice in A0×A0)!
       have hfib_sum :
-          ∑ p ∈ A0 ×ˢ A0, ((K_10 (symBin32 D (p.1 + p.2)) : ℝ) / 10) =
-          ∑ s ∈ S, (((A0 ×ˢ A0).filter (fun p => p.1 + p.2 = s)).card : ℝ) * ((K_10 (symBin32 D s) : ℝ) / 10) := by
+          ∑ p ∈ A0 ×ˢ A0, ((K_100 (symBin256 D (p.1 + p.2)) : ℝ) / 100) =
+          ∑ s ∈ S, (((A0 ×ˢ A0).filter (fun p => p.1 + p.2 = s)).card : ℝ) * ((K_100 (symBin256 D s) : ℝ) / 100) := by
         have hpart : A0 ×ˢ A0 = S.biUnion (fun s => (A0 ×ˢ A0).filter (fun p => p.1 + p.2 = s)) := by
           ext ⟨a, b⟩; simp only [S, Finset.mem_biUnion, Finset.mem_filter, Finset.mem_product, Finset.mem_add]
           constructor
@@ -3283,19 +5582,19 @@ lemma Q_ge_25_of_small_diam {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D :
         conv_lhs => rw [hpart]
         rw [Finset.sum_biUnion hdisj]
         apply Finset.sum_congr rfl; intro s _
-        have hcongr : ∑ p ∈ (A0 ×ˢ A0).filter (fun p => p.1 + p.2 = s), ((K_10 (symBin32 D (p.1 + p.2)) : ℝ) / 10) =
-            ∑ _p ∈ (A0 ×ˢ A0).filter (fun p => p.1 + p.2 = s), ((K_10 (symBin32 D s) : ℝ) / 10) := by
+        have hcongr : ∑ p ∈ (A0 ×ˢ A0).filter (fun p => p.1 + p.2 = s), ((K_100 (symBin256 D (p.1 + p.2)) : ℝ) / 100) =
+            ∑ _p ∈ (A0 ×ˢ A0).filter (fun p => p.1 + p.2 = s), ((K_100 (symBin256 D s) : ℝ) / 100) := by
           apply Finset.sum_congr rfl; intro p hp; rw [(Finset.mem_filter.mp hp).2]
         rw [hcongr, Finset.sum_const, nsmul_eq_mul]
       -- Each s ∈ S has fiber card ≥ 2 unless s ∈ A0.image (2 * ·), where fiber card ≥ 1
       let S_diag := A0.image (fun a => 2 * a)
       have hdiag_le : S_diag.card ≤ n := Finset.card_image_le
       have h2_le :
-          2 * ∑ s ∈ S, ((K_10 (symBin32 D s) : ℝ) / 10) ≤
-          ∑ s ∈ S, (((A0 ×ˢ A0).filter (fun p => p.1 + p.2 = s)).card : ℝ) * ((K_10 (symBin32 D s) : ℝ) / 10) +
-          ∑ s ∈ S_diag, ((K_10 (symBin32 D s) : ℝ) / 10) := by
-        have hrew : ∑ s ∈ S_diag, ((K_10 (symBin32 D s) : ℝ) / 10) =
-            ∑ s ∈ S, if s ∈ S_diag then ((K_10 (symBin32 D s) : ℝ) / 10) else 0 := by
+          2 * ∑ s ∈ S, ((K_100 (symBin256 D s) : ℝ) / 100) ≤
+          ∑ s ∈ S, (((A0 ×ˢ A0).filter (fun p => p.1 + p.2 = s)).card : ℝ) * ((K_100 (symBin256 D s) : ℝ) / 100) +
+          ∑ s ∈ S_diag, ((K_100 (symBin256 D s) : ℝ) / 100) := by
+        have hrew : ∑ s ∈ S_diag, ((K_100 (symBin256 D s) : ℝ) / 100) =
+            ∑ s ∈ S, if s ∈ S_diag then ((K_100 (symBin256 D s) : ℝ) / 100) else 0 := by
           have hsub : S_diag ⊆ S := by
             intro s hs; rcases Finset.mem_image.mp hs with ⟨a, ha, rfl⟩
             exact Finset.mem_add.mpr ⟨a, ha, a, ha, by omega⟩
@@ -3310,7 +5609,7 @@ lemma Q_ge_25_of_small_diam {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D :
           have h1 : 1 ≤ ((A0 ×ˢ A0).filter (fun p => p.1 + p.2 = a + a)).card :=
             Finset.card_pos.mpr ⟨(a, a), Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨ha, ha⟩, rfl⟩⟩
           have h1r : (1 : ℝ) ≤ (((A0 ×ˢ A0).filter (fun p => p.1 + p.2 = a + a)).card : ℝ) := by exact_mod_cast h1
-          have hnn : (0 : ℝ) ≤ (K_10 (symBin32 D (a + a)) : ℝ) / 10 := by positivity
+          have hnn : (0 : ℝ) ≤ (K_100 (symBin256 D (a + a)) : ℝ) / 100 := by positivity
           nlinarith
         · have hsub2 : ({(a, b), (b, a)} : Finset (ℕ × ℕ)) ⊆ (A0 ×ˢ A0).filter (fun p => p.1 + p.2 = a + b) := by
             intro p hp; simp only [Finset.mem_insert, Finset.mem_singleton] at hp
@@ -3322,35 +5621,35 @@ lemma Q_ge_25_of_small_diam {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D :
             calc 2 = ({(a, b), (b, a)} : Finset (ℕ × ℕ)).card := (Finset.card_pair hpair_ne).symm
               _ ≤ _ := Finset.card_le_card hsub2
           have h2r : (2 : ℝ) ≤ (((A0 ×ˢ A0).filter (fun p => p.1 + p.2 = a + b)).card : ℝ) := by exact_mod_cast h2c
-          have hnn : (0 : ℝ) ≤ (K_10 (symBin32 D (a + b)) : ℝ) / 10 := by positivity
+          have hnn : (0 : ℝ) ≤ (K_100 (symBin256 D (a + b)) : ℝ) / 100 := by positivity
           split_ifs <;> nlinarith
-      have hdiag_sum : ∑ s ∈ S_diag, ((K_10 (symBin32 D s) : ℝ) / 10) ≤ (n : ℝ) * ((K_10 ⟨0, by omega⟩ : ℝ) / 10) := by
-        calc ∑ s ∈ S_diag, ((K_10 (symBin32 D s) : ℝ) / 10)
-            ≤ ∑ _s ∈ S_diag, ((K_10 ⟨0, by omega⟩ : ℝ) / 10) := Finset.sum_le_sum (fun _ _ => hK_le0 _)
-          _ = (S_diag.card : ℝ) * ((K_10 ⟨0, by omega⟩ : ℝ) / 10) := by rw [Finset.sum_const, nsmul_eq_mul]
-          _ ≤ (n : ℝ) * ((K_10 ⟨0, by omega⟩ : ℝ) / 10) :=
-              mul_le_mul_of_nonneg_right (by exact_mod_cast hdiag_le) (by positivity)
+      have hdiag_sum : ∑ s ∈ S_diag, ((K_100 (symBin256 D s) : ℝ) / 100) ≤ (n : ℝ) * ((K_100 ⟨0, by omega⟩ : ℝ) / 100) := by
+        calc ∑ s ∈ S_diag, ((K_100 (symBin256 D s) : ℝ) / 100)
+            ≤ ∑ _s ∈ S_diag, ((K_100 ⟨0, by omega⟩ : ℝ) / 100) := Finset.sum_le_sum (fun _ _ => hK_le0 _)
+          _ = (S_diag.card : ℝ) * ((K_100 ⟨0, by omega⟩ : ℝ) / 100) := by rw [Finset.sum_const, nsmul_eq_mul]
+          _ ≤ (n : ℝ) * ((K_100 ⟨0, by omega⟩ : ℝ) / 100) :=
+              mul_le_mul_of_nonneg_right (by exact_mod_cast hdiag_le) (by exact div_nonneg (Nat.cast_nonneg _) (by norm_num))
       have hK_mono_ab :
-          ∑ p ∈ A0 ×ˢ A0, ((K_10 (symBin32 D (p.1 + p.2)) : ℝ) / 10) ≤
-          ∑ p ∈ A0 ×ˢ A0, ((K_10 (p_idx (bin32 D p.1) (bin32 D p.2)) : ℝ) / 10) := by
+          ∑ p ∈ A0 ×ˢ A0, ((K_100 (symBin256 D (p.1 + p.2)) : ℝ) / 100) ≤
+          ∑ p ∈ A0 ×ˢ A0, ((K_100 (p_idx (bin256 D p.1) (bin256 D p.2)) : ℝ) / 100) := by
         apply Finset.sum_le_sum; intro p hp
         simp only [Finset.mem_product] at hp
-        have hle := symBin32_add_le hD_pos (hD p.1 hp.1) (hD p.2 hp.2)
+        have hle := symBin256_add_le hD_pos (hD p.1 hp.1) (hD p.2 hp.2)
         exact div_le_div_of_nonneg_right (by exact_mod_cast cert_K_antitone _ _ hle) (by norm_num)
       linarith
     -- Group ∑_{p ∈ A0 × A0} K(p_idx (bin p.1) (bin p.2)) by bins (i, j)
     have hgroup :
-        ∑ p ∈ A0 ×ˢ A0, ((K_10 (p_idx (bin32 D p.1) (bin32 D p.2)) : ℝ) / 10) =
-        ∑ i : Fin 32, ∑ j : Fin 32,
-          ((K_10 (p_idx i j) : ℝ) / 10) *
-            ((A0.filter (fun a => bin32 D a = i)).card : ℝ) *
-            ((A0.filter (fun a => bin32 D a = j)).card : ℝ) := by
-      have hpart : A0 ×ˢ A0 = (Finset.univ : Finset (Fin 32 × Fin 32)).biUnion
-          (fun ij => (A0.filter (fun a => bin32 D a = ij.1)) ×ˢ (A0.filter (fun a => bin32 D a = ij.2))) := by
+        ∑ p ∈ A0 ×ˢ A0, ((K_100 (p_idx (bin256 D p.1) (bin256 D p.2)) : ℝ) / 100) =
+        ∑ i : Fin 256, ∑ j : Fin 256,
+          ((K_100 (p_idx i j) : ℝ) / 100) *
+            ((A0.filter (fun a => bin256 D a = i)).card : ℝ) *
+            ((A0.filter (fun a => bin256 D a = j)).card : ℝ) := by
+      have hpart : A0 ×ˢ A0 = (Finset.univ : Finset (Fin 256 × Fin 256)).biUnion
+          (fun ij => (A0.filter (fun a => bin256 D a = ij.1)) ×ˢ (A0.filter (fun a => bin256 D a = ij.2))) := by
         ext ⟨a, b⟩; simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, Finset.mem_product, Finset.mem_filter]
-        exact ⟨fun ⟨ha, hb⟩ => ⟨(bin32 D a, bin32 D b), ⟨ha, rfl⟩, ⟨hb, rfl⟩⟩, fun ⟨_, ⟨ha, _⟩, ⟨hb, _⟩⟩ => ⟨ha, hb⟩⟩
-      have hdisj : Set.PairwiseDisjoint ((Finset.univ : Finset (Fin 32 × Fin 32)) : Set (Fin 32 × Fin 32))
-          (fun ij => (A0.filter (fun a => bin32 D a = ij.1)) ×ˢ (A0.filter (fun a => bin32 D a = ij.2))) := by
+        exact ⟨fun ⟨ha, hb⟩ => ⟨(bin256 D a, bin256 D b), ⟨ha, rfl⟩, ⟨hb, rfl⟩⟩, fun ⟨_, ⟨ha, _⟩, ⟨hb, _⟩⟩ => ⟨ha, hb⟩⟩
+      have hdisj : Set.PairwiseDisjoint ((Finset.univ : Finset (Fin 256 × Fin 256)) : Set (Fin 256 × Fin 256))
+          (fun ij => (A0.filter (fun a => bin256 D a = ij.1)) ×ˢ (A0.filter (fun a => bin256 D a = ij.2))) := by
         intro x _ y _ hxy; rw [Function.onFun, Finset.disjoint_left]; intro ⟨a, b⟩ h1 h2
         simp only [Finset.mem_product, Finset.mem_filter] at h1 h2
         exact hxy (Prod.ext (h1.1.2.symm.trans h2.1.2) (h1.2.2.symm.trans h2.2.2))
@@ -3358,40 +5657,40 @@ lemma Q_ge_25_of_small_diam {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D :
       rw [Finset.sum_biUnion hdisj, Fintype.sum_prod_type]
       apply Finset.sum_congr rfl; intro i _
       apply Finset.sum_congr rfl; intro j _
-      have hconst : ∑ p ∈ (A0.filter (fun a => bin32 D a = i)) ×ˢ (A0.filter (fun a => bin32 D a = j)),
-          ((K_10 (p_idx (bin32 D p.1) (bin32 D p.2)) : ℝ) / 10) =
-          ∑ _p ∈ (A0.filter (fun a => bin32 D a = i)) ×ˢ (A0.filter (fun a => bin32 D a = j)),
-            ((K_10 (p_idx i j) : ℝ) / 10) := by
+      have hconst : ∑ p ∈ (A0.filter (fun a => bin256 D a = i)) ×ˢ (A0.filter (fun a => bin256 D a = j)),
+          ((K_100 (p_idx (bin256 D p.1) (bin256 D p.2)) : ℝ) / 100) =
+          ∑ _p ∈ (A0.filter (fun a => bin256 D a = i)) ×ˢ (A0.filter (fun a => bin256 D a = j)),
+            ((K_100 (p_idx i j) : ℝ) / 100) := by
         apply Finset.sum_congr rfl; intro ⟨a, b⟩ hp
         simp only [Finset.mem_product, Finset.mem_filter] at hp
         rw [hp.1.2, hp.2.2]
       rw [hconst, Finset.sum_const, Finset.card_product, nsmul_eq_mul]
       push_cast; ring
-    set K0 : ℝ := (K_10 ⟨0, by omega⟩ : ℝ) / 10
-    have hK0_nn : 0 ≤ K0 := by positivity
+    set K0 : ℝ := (K_100 ⟨0, by omega⟩ : ℝ) / 100
+    have hK0_nn : 0 ≤ K0 := div_nonneg (Nat.cast_nonneg _) (by norm_num)
     have hn_nn : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg _
     rw [← hgroup]
     have hK0exp : ((n : ℝ) + 2) * K0 = (n : ℝ) * K0 + 2 * K0 := by ring
     have hnK0 : 0 ≤ (n : ℝ) * K0 := mul_nonneg hn_nn hK0_nn
     rw [hK0exp]
     linarith [h2S, htot_r, hK0_nn, hn_nn, hnK0]
-  -- Step C: Combine hgap_pt, hH_lower, hK_upper, band_e4_lower_32, bin_l2_bound_32, schur_amgm_32!
-  have hband := band_e4_lower_32 hA h0 hD_mem hD hD_pos
+  -- Step C: Combine hgap_pt, hH_lower, hK_upper, band_e4_lower_256, bin_l2_bound_256, schur_amgm_256!
+  have hband := band_e4_lower_256 hA h0 hD_mem hD hD_pos
   have hgap_split :
       ∑ r ∈ Finset.range (S.card - 1),
         (if h : r + 1 < S.card then
-          2 * ((H_num (mIdx r) : ℝ) / 10) *
+          2 * ((H_num (mIdx r) : ℝ) / 100) *
             ((sortedVal S ⟨r + 1, h⟩ - sortedVal S ⟨r, Nat.lt_of_succ_lt h⟩ : ℕ) : ℝ) -
-          ((K_10 (mIdx r) : ℝ) / 10) +
+          ((K_100 (mIdx r) : ℝ) / 100) +
           (e4 (sortedVal S ⟨r + 1, h⟩ - sortedVal S ⟨r, Nat.lt_of_succ_lt h⟩) : ℝ)
         else 0) =
       (∑ r ∈ Finset.range (S.card - 1),
         if h : r + 1 < S.card then
-          2 * ((H_num (mIdx r) : ℝ) / 10) *
+          2 * ((H_num (mIdx r) : ℝ) / 100) *
             ((sortedVal S ⟨r + 1, h⟩ - sortedVal S ⟨r, Nat.lt_of_succ_lt h⟩ : ℕ) : ℝ)
         else 0) -
       (∑ r ∈ Finset.range (S.card - 1),
-        if h : r + 1 < S.card then ((K_10 (mIdx r) : ℝ) / 10) else 0) +
+        if h : r + 1 < S.card then ((K_100 (mIdx r) : ℝ) / 100) else 0) +
       (∑ r ∈ Finset.range (S.card - 1),
         if h : r + 1 < S.card then
           (e4 (sortedVal S ⟨r + 1, h⟩ - sortedVal S ⟨r, Nat.lt_of_succ_lt h⟩) : ℝ)
@@ -3399,15 +5698,15 @@ lemma Q_ge_25_of_small_diam {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D :
     rw [← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl; intro r _; split_ifs <;> ring
   rw [hgap_split] at hgap_pt
-  -- Now relate to M_100 and R_32_100 via c_i = card(bin i) / n!
-  have hsum_c : ∑ i : Fin 32, c32 A0 D i = 1 := sum_c32_eq_one hne D
+  -- Now relate to M_100 and R_256_100 via c_i = card(bin i) / n!
+  have hsum_c : ∑ i : Fin 256, c256 A0 D i = 1 := sum_c256_eq_one hne D
   have hM_expand :
-      ∑ i : Fin 32, ∑ j : Fin 32,
-        ((K_10 (p_idx i j) : ℝ) / 10 - (B_int i j : ℝ)) * c32 A0 D i * c32 A0 D j + (2504 / 100 : ℝ) =
-      (1 / 100 : ℝ) * ∑ i : Fin 32, ∑ j : Fin 32, (M_100 i j : ℝ) * c32 A0 D i * c32 A0 D j := by
-    have h1 : (2504 / 100 : ℝ) = ∑ i : Fin 32, ∑ j : Fin 32, (2504 / 100 : ℝ) * c32 A0 D i * c32 A0 D j := by
-      have : ∑ i : Fin 32, ∑ j : Fin 32, (2504 / 100 : ℝ) * c32 A0 D i * c32 A0 D j =
-          (2504 / 100 : ℝ) * (∑ i : Fin 32, c32 A0 D i) * (∑ j : Fin 32, c32 A0 D j) := by
+      ∑ i : Fin 256, ∑ j : Fin 256,
+        ((K_100 (p_idx i j) : ℝ) / 100 - (B_int i j : ℝ)) * c256 A0 D i * c256 A0 D j + (2822 / 100 : ℝ) =
+      (1 / 100 : ℝ) * ∑ i : Fin 256, ∑ j : Fin 256, (M_100 i j : ℝ) * c256 A0 D i * c256 A0 D j := by
+    have h1 : (2822 / 100 : ℝ) = ∑ i : Fin 256, ∑ j : Fin 256, (2822 / 100 : ℝ) * c256 A0 D i * c256 A0 D j := by
+      have : ∑ i : Fin 256, ∑ j : Fin 256, (2822 / 100 : ℝ) * c256 A0 D i * c256 A0 D j =
+          (2822 / 100 : ℝ) * (∑ i : Fin 256, c256 A0 D i) * (∑ j : Fin 256, c256 A0 D j) := by
         rw [Finset.mul_sum]; apply Finset.sum_congr rfl; intro i _
         rw [← Finset.mul_sum]; ring
       rw [this, hsum_c]; ring
@@ -3417,176 +5716,176 @@ lemma Q_ge_25_of_small_diam {A0 : Finset ℕ} (hA : IsSidon (A0 : Set ℕ)) {D :
     rw [← Finset.sum_add_distrib, Finset.mul_sum]
     apply Finset.sum_congr rfl; intro j _
     unfold M_100
-    have hsub_le : 100 * B_int i j ≤ 10 * K_10 (p_idx i j) + 2504 := by
-      have hK200 := cert_K_ge_200 (p_idx i j)
+    have hsub_le : 100 * B_int i j ≤ K_100 (p_idx i j) + 2822 := by
+      have hK200 := cert_K_ge_2000 (p_idx i j)
       have hB12 := cert_B_le_12 i j
       omega
     rw [Nat.cast_sub hsub_le]
     push_cast; ring
   have hR_eq_r :
-      (4 * (D : ℝ) / 32) * ∑ p : Fin 32, ((H_num p : ℝ) / 10) - (130 * (D : ℝ) / 32) / 2 =
-      (1 / 2 : ℝ) * ((R_32_100 : ℝ) / 3200) * (D : ℝ) := by
-    have hr : (80 : ℝ) * ∑ p : Fin 32, (H_num p : ℝ) = (R_32_100 : ℝ) + 13000 := by
+      (4 * (D : ℝ) / 256) * ∑ p : Fin 256, ((H_num p : ℝ) / 100) - (1120 * (D : ℝ) / 256) / 2 =
+      (1 / 2 : ℝ) * ((R_256_100 : ℝ) / 25600) * (D : ℝ) := by
+    have hr : (8 : ℝ) * ∑ p : Fin 256, (H_num p : ℝ) = (R_256_100 : ℝ) + 112000 := by
       have hnat := cert_R_eq
       have := congrArg (Nat.cast (R := ℝ)) hnat
       push_cast at this; exact this
-    have hdiv : ∑ p : Fin 32, ((H_num p : ℝ) / 10) = (∑ p : Fin 32, (H_num p : ℝ)) / 10 :=
+    have hdiv : ∑ p : Fin 256, ((H_num p : ℝ) / 100) = (∑ p : Fin 256, (H_num p : ℝ)) / 100 :=
       by simp_rw [div_eq_mul_inv, ← Finset.sum_mul]
     rw [hdiv]
-    have hSum : (∑ p : Fin 32, (H_num p : ℝ)) = ((R_32_100 : ℝ) + 13000) / 80 := by linarith [hr]
+    have hSum : (∑ p : Fin 256, (H_num p : ℝ)) = ((R_256_100 : ℝ) + 112000) / 8 := by linarith [hr]
     rw [hSum]
     ring
   have hbin_sq_eq :
-      ∑ i : Fin 32, ∑ j : Fin 32,
-        ((K_10 (p_idx i j) : ℝ) / 10 - (B_int i j : ℝ)) * c32 A0 D i * c32 A0 D j =
+      ∑ i : Fin 256, ∑ j : Fin 256,
+        ((K_100 (p_idx i j) : ℝ) / 100 - (B_int i j : ℝ)) * c256 A0 D i * c256 A0 D j =
       (1 / (n : ℝ) ^ 2) *
-        (∑ i : Fin 32, ∑ j : Fin 32,
-          ((K_10 (p_idx i j) : ℝ) / 10) *
-            ((A0.filter (fun a => bin32 D a = i)).card : ℝ) *
-            ((A0.filter (fun a => bin32 D a = j)).card : ℝ) -
-         ∑ i : Fin 32, ∑ j : Fin 32,
+        (∑ i : Fin 256, ∑ j : Fin 256,
+          ((K_100 (p_idx i j) : ℝ) / 100) *
+            ((A0.filter (fun a => bin256 D a = i)).card : ℝ) *
+            ((A0.filter (fun a => bin256 D a = j)).card : ℝ) -
+         ∑ i : Fin 256, ∑ j : Fin 256,
           (B_int i j : ℝ) *
-            ((A0.filter (fun a => bin32 D a = i)).card : ℝ) *
-            ((A0.filter (fun a => bin32 D a = j)).card : ℝ)) := by
+            ((A0.filter (fun a => bin256 D a = i)).card : ℝ) *
+            ((A0.filter (fun a => bin256 D a = j)).card : ℝ)) := by
     rw [← Finset.sum_sub_distrib, Finset.mul_sum]
     apply Finset.sum_congr rfl; intro i _
     rw [← Finset.sum_sub_distrib, Finset.mul_sum]
     apply Finset.sum_congr rfl; intro j _
-    unfold c32
+    unfold c256
     have hn0 : (n : ℝ) ≠ 0 := ne_of_gt hn_pos
     field_simp; ring
-  have hschur := schur_amgm_32 (c32 A0 D)
-  have hl2 := bin_l2_bound_32 hA hD (by omega : 10000 ≤ A0.card) hD_lt
-  have hK0_val : (K_10 ⟨0, by omega⟩ : ℝ) / 10 = 436.8 := by
-    have h0 : K_10 (0 : Fin 32) = 4368 := by decide
-    show ((K_10 (0 : Fin 32) : ℕ) : ℝ) / 10 = 436.8
+  have hschur := schur_amgm_256 (c256 A0 D)
+  have hl2 := bin_l2_bound_256 hA hD (by omega : 10000 ≤ A0.card) hD_lt
+  have hK0_val : (K_100 ⟨0, by omega⟩ : ℝ) / 100 = 3542.4 := by
+    have h0 : K_100 (0 : Fin 256) = 354240 := by decide
+    show ((K_100 (0 : Fin 256) : ℕ) : ℝ) / 100 = 3542.4
     rw [h0]; norm_num
   -- Put everything together in terms of gapSqSum S / (n^2 / 2):
   have hgap_main :
-      (2504 / 100 : ℝ) -
-        ((R_32_100 : ℝ) / 3200) * (600 / Real.sqrt (Real.sqrt (n : ℝ))) -
-        (2 * (((n : ℝ) + 2) * 436.8 + 6 * (n : ℝ) + 50)) / (n : ℝ) ^ 2 ≤
+      (2822 / 100 : ℝ) -
+        ((R_256_100 : ℝ) / 25600) * (28000 / Real.sqrt (Real.sqrt (n : ℝ))) -
+        (2 * (((n : ℝ) + 2) * 3542.4 + 6 * (n : ℝ) + 50)) / (n : ℝ) ^ 2 ≤
       (2 / (n : ℝ) ^ 2) * gapSqSum S := by
     have h1 :
-        (1 / 2 : ℝ) * ((R_32_100 : ℝ) / 3200) * (D : ℝ) -
+        (1 / 2 : ℝ) * ((R_256_100 : ℝ) / 25600) * (D : ℝ) -
         (1 / 2 : ℝ) * (n : ℝ) ^ 2 *
-          ((1 / 100 : ℝ) * ∑ i : Fin 32, ∑ j : Fin 32, (M_100 i j : ℝ) * c32 A0 D i * c32 A0 D j - (2504 / 100 : ℝ)) -
-        (((n : ℝ) + 2) * 436.8 + 6 * (n : ℝ) + 50) ≤ gapSqSum S := by
+          ((1 / 100 : ℝ) * ∑ i : Fin 256, ∑ j : Fin 256, (M_100 i j : ℝ) * c256 A0 D i * c256 A0 D j - (2822 / 100 : ℝ)) -
+        (((n : ℝ) + 2) * 3542.4 + 6 * (n : ℝ) + 50) ≤ gapSqSum S := by
       have hsub_eq :
           (1 / 2 : ℝ) * (n : ℝ) ^ 2 *
-            ((1 / 100 : ℝ) * ∑ i : Fin 32, ∑ j : Fin 32, (M_100 i j : ℝ) * c32 A0 D i * c32 A0 D j - (2504 / 100 : ℝ)) =
+            ((1 / 100 : ℝ) * ∑ i : Fin 256, ∑ j : Fin 256, (M_100 i j : ℝ) * c256 A0 D i * c256 A0 D j - (2822 / 100 : ℝ)) =
           (1 / 2 : ℝ) *
-            (∑ i : Fin 32, ∑ j : Fin 32,
-              ((K_10 (p_idx i j) : ℝ) / 10) *
-                ((A0.filter (fun a => bin32 D a = i)).card : ℝ) *
-                ((A0.filter (fun a => bin32 D a = j)).card : ℝ) -
-             ∑ i : Fin 32, ∑ j : Fin 32,
+            (∑ i : Fin 256, ∑ j : Fin 256,
+              ((K_100 (p_idx i j) : ℝ) / 100) *
+                ((A0.filter (fun a => bin256 D a = i)).card : ℝ) *
+                ((A0.filter (fun a => bin256 D a = j)).card : ℝ) -
+             ∑ i : Fin 256, ∑ j : Fin 256,
               (B_int i j : ℝ) *
-                ((A0.filter (fun a => bin32 D a = i)).card : ℝ) *
-                ((A0.filter (fun a => bin32 D a = j)).card : ℝ)) := by
+                ((A0.filter (fun a => bin256 D a = i)).card : ℝ) *
+                ((A0.filter (fun a => bin256 D a = j)).card : ℝ)) := by
         rw [← hM_expand, add_sub_cancel_right, hbin_sq_eq]
         have hn0 : (n : ℝ) ≠ 0 := ne_of_gt hn_pos
         field_simp
       rw [hsub_eq, ← hR_eq_r, ← hK0_val]
       linarith
     have h2 :
-        (1 / 100 : ℝ) * ∑ i : Fin 32, ∑ j : Fin 32, (M_100 i j : ℝ) * c32 A0 D i * c32 A0 D j ≤
-        ((R_32_100 : ℝ) / 3200) * ((D : ℝ) / (n : ℝ) ^ 2 + 600 / Real.sqrt (Real.sqrt (n : ℝ))) := by
-      have hR_nn : (0 : ℝ) ≤ (R_32_100 : ℝ) := by unfold R_32_100; norm_num
+        (1 / 100 : ℝ) * ∑ i : Fin 256, ∑ j : Fin 256, (M_100 i j : ℝ) * c256 A0 D i * c256 A0 D j ≤
+        ((R_256_100 : ℝ) / 25600) * ((D : ℝ) / (n : ℝ) ^ 2 + 28000 / Real.sqrt (Real.sqrt (n : ℝ))) := by
+      have hR_nn : (0 : ℝ) ≤ (R_256_100 : ℝ) := by unfold R_256_100; norm_num
       have hstep1 :
-          (1 / 100 : ℝ) * ∑ i : Fin 32, ∑ j : Fin 32, (M_100 i j : ℝ) * c32 A0 D i * c32 A0 D j ≤
-          (1 / 100 : ℝ) * ((R_32_100 : ℝ) * ∑ i : Fin 32, (c32 A0 D i) ^ 2) :=
+          (1 / 100 : ℝ) * ∑ i : Fin 256, ∑ j : Fin 256, (M_100 i j : ℝ) * c256 A0 D i * c256 A0 D j ≤
+          (1 / 100 : ℝ) * ((R_256_100 : ℝ) * ∑ i : Fin 256, (c256 A0 D i) ^ 2) :=
         mul_le_mul_of_nonneg_left hschur (by norm_num)
       have hstep2 :
-          (1 / 100 : ℝ) * ((R_32_100 : ℝ) * ∑ i : Fin 32, (c32 A0 D i) ^ 2) =
-          ((R_32_100 : ℝ) / 3200) * (32 * ∑ i : Fin 32, (c32 A0 D i) ^ 2) := by ring
+          (1 / 100 : ℝ) * ((R_256_100 : ℝ) * ∑ i : Fin 256, (c256 A0 D i) ^ 2) =
+          ((R_256_100 : ℝ) / 25600) * (256 * ∑ i : Fin 256, (c256 A0 D i) ^ 2) := by ring
       rw [hstep2] at hstep1
-      exact hstep1.trans (mul_le_mul_of_nonneg_left hl2 (by positivity))
+      exact hstep1.trans (mul_le_mul_of_nonneg_left hl2 (div_nonneg (Nat.cast_nonneg _) (by norm_num)))
     have hn2_pos : 0 < (n : ℝ) ^ 2 := sq_pos_of_pos hn_pos
     have hmul :
         (2 / (n : ℝ) ^ 2) *
-          ((1 / 2 : ℝ) * ((R_32_100 : ℝ) / 3200) * (D : ℝ) -
+          ((1 / 2 : ℝ) * ((R_256_100 : ℝ) / 25600) * (D : ℝ) -
            (1 / 2 : ℝ) * (n : ℝ) ^ 2 *
-             (((R_32_100 : ℝ) / 3200) * ((D : ℝ) / (n : ℝ) ^ 2 + 600 / Real.sqrt (Real.sqrt (n : ℝ))) - (2504 / 100 : ℝ)) -
-           (((n : ℝ) + 2) * 436.8 + 6 * (n : ℝ) + 50)) ≤
+             (((R_256_100 : ℝ) / 25600) * ((D : ℝ) / (n : ℝ) ^ 2 + 28000 / Real.sqrt (Real.sqrt (n : ℝ))) - (2822 / 100 : ℝ)) -
+           (((n : ℝ) + 2) * 3542.4 + 6 * (n : ℝ) + 50)) ≤
         (2 / (n : ℝ) ^ 2) * gapSqSum S := by
       apply mul_le_mul_of_nonneg_left _ (by positivity)
       have := mul_le_mul_of_nonneg_left h2 (by positivity : (0 : ℝ) ≤ (1 / 2 : ℝ) * (n : ℝ) ^ 2)
       linarith
     have hsimp :
         (2 / (n : ℝ) ^ 2) *
-          ((1 / 2 : ℝ) * ((R_32_100 : ℝ) / 3200) * (D : ℝ) -
+          ((1 / 2 : ℝ) * ((R_256_100 : ℝ) / 25600) * (D : ℝ) -
            (1 / 2 : ℝ) * (n : ℝ) ^ 2 *
-             (((R_32_100 : ℝ) / 3200) * ((D : ℝ) / (n : ℝ) ^ 2 + 600 / Real.sqrt (Real.sqrt (n : ℝ))) - (2504 / 100 : ℝ)) -
-           (((n : ℝ) + 2) * 436.8 + 6 * (n : ℝ) + 50)) =
-        (2504 / 100 : ℝ) -
-          ((R_32_100 : ℝ) / 3200) * (600 / Real.sqrt (Real.sqrt (n : ℝ))) -
-          (2 * (((n : ℝ) + 2) * 436.8 + 6 * (n : ℝ) + 50)) / (n : ℝ) ^ 2 := by
+             (((R_256_100 : ℝ) / 25600) * ((D : ℝ) / (n : ℝ) ^ 2 + 28000 / Real.sqrt (Real.sqrt (n : ℝ))) - (2822 / 100 : ℝ)) -
+           (((n : ℝ) + 2) * 3542.4 + 6 * (n : ℝ) + 50)) =
+        (2822 / 100 : ℝ) -
+          ((R_256_100 : ℝ) / 25600) * (28000 / Real.sqrt (Real.sqrt (n : ℝ))) -
+          (2 * (((n : ℝ) + 2) * 3542.4 + 6 * (n : ℝ) + 50)) / (n : ℝ) ^ 2 := by
       have hn0 : (n : ℝ) ≠ 0 := ne_of_gt hn_pos
       field_simp; ring
     linarith
-  -- Finally, for n ≥ 10^32, √(√n) ≥ 10^8, so error < 0.0003 and (n/(n+1)) * 25.039 ≥ 25!
-  have hn_ge_r : (10 ^ 32 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-  have hq_ge8 : (10 ^ 8 : ℝ) ≤ Real.sqrt (Real.sqrt (n : ℝ)) := by
+  -- Finally, for n ≥ 10^36, √(√n) ≥ 10^9, so error < 0.0014 and (n/(n+1)) * 28.20 ≥ 28.19!
+  have hn_ge_r : (10 ^ 36 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+  have hq_ge8 : (10 ^ 9 : ℝ) ≤ Real.sqrt (Real.sqrt (n : ℝ)) := by
     rw [Real.le_sqrt (by norm_num) (by positivity)]
     rw [Real.le_sqrt (by norm_num) hn_pos.le]
     norm_num at hn_ge_r ⊢; linarith
-  have herr1 : ((R_32_100 : ℝ) / 3200) * (600 / Real.sqrt (Real.sqrt (n : ℝ))) ≤ 1 / 100 := by
-    have hR : (R_32_100 : ℝ) = 146200 := by unfold R_32_100; norm_num
+  have herr1 : ((R_256_100 : ℝ) / 25600) * (28000 / Real.sqrt (Real.sqrt (n : ℝ))) ≤ 1 / 100 := by
+    have hR : (R_256_100 : ℝ) = 1232784 := by unfold R_256_100; norm_num
     rw [hR]
-    have h1 : 600 / Real.sqrt (Real.sqrt (n : ℝ)) ≤ 600 / (10 ^ 8 : ℝ) :=
+    have h1 : 28000 / Real.sqrt (Real.sqrt (n : ℝ)) ≤ 28000 / (10 ^ 9 : ℝ) :=
       div_le_div_of_nonneg_left (by norm_num) (by norm_num) hq_ge8
     linarith
-  have herr2 : (2 * (((n : ℝ) + 2) * 436.8 + 6 * (n : ℝ) + 50)) / (n : ℝ) ^ 2 ≤ 1 / 100 := by
+  have herr2 : (2 * (((n : ℝ) + 2) * 3542.4 + 6 * (n : ℝ) + 50)) / (n : ℝ) ^ 2 ≤ 1 / 100 := by
     rw [div_le_iff₀ (sq_pos_of_pos hn_pos)]
     nlinarith [hn_ge_r]
-  have h2502 : (2502 / 100 : ℝ) ≤ (2 / (n : ℝ) ^ 2) * gapSqSum S := by linarith
+  have h2502 : (2820 / 100 : ℝ) ≤ (2 / (n : ℝ) ^ 2) * gapSqSum S := by linarith
   rw [Q_eq_gapSqSum_div]
   have hS_card_r : (S.card : ℝ) = (n : ℝ) * ((n : ℝ) + 1) / 2 := by
     have hr := congrArg (Nat.cast (R := ℝ)) hS_card
     push_cast at hr; linarith
   have hS_pos_r : (0 : ℝ) < (S.card : ℝ) := by rw [hS_card_r]; positivity
   rw [le_div_iff₀ hS_pos_r, hS_card_r]
-  have hgap_ge : (2502 / 100 : ℝ) * ((n : ℝ) ^ 2 / 2) ≤ gapSqSum S := by
+  have hgap_ge : (2820 / 100 : ℝ) * ((n : ℝ) ^ 2 / 2) ≤ gapSqSum S := by
     have hn0 : (n : ℝ) ≠ 0 := ne_of_gt hn_pos
     have : (2 / (n : ℝ) ^ 2) * gapSqSum S * ((n : ℝ) ^ 2 / 2) = gapSqSum S := by field_simp
     have hmul := mul_le_mul_of_nonneg_right h2502 (by positivity : (0 : ℝ) ≤ (n : ℝ) ^ 2 / 2)
     linarith
   nlinarith [hn_ge_r]
 
-/-- **Theorem 2A (Explicit Finite-`n` Universal Lower Bound `Q A ≥ 25` for all `|A| ≥ 10^32`):**
-For EVERY finite Sidon set `A ⊆ ℕ` of size `|A| ≥ 10^32`, `Q A ≥ 25`. -/
-theorem erdos_153_universal_ge_25_explicit {A : Finset ℕ} (hA : IsSidon (A : Set ℕ))
-    (hn : 10 ^ 32 ≤ A.card) : (25 : ℝ) ≤ Q A := by
+/-- **Theorem 2A (Explicit Finite-`n` Universal Lower Bound `Q A ≥ 2819/100` for all `|A| ≥ 10^36`):**
+For EVERY finite Sidon set `A ⊆ ℕ` of size `|A| ≥ 10^36`, `Q A ≥ 2819/100`. -/
+theorem erdos_153_universal_ge_2819_explicit {A : Finset ℕ} (hA : IsSidon (A : Set ℕ))
+    (hn : 10 ^ 36 ≤ A.card) : (2819 / 100 : ℝ) ≤ Q A := by
   have hcard2 : 2 ≤ A.card := by omega
   have hne : A.Nonempty := Finset.card_pos.mp (by omega)
   by_cases hlarge : 2 * A.card ^ 2 ≤ A.max' hne - A.min' hne
-  · exact Q_ge_25_of_large_diam hcard2 hA hlarge
+  · exact Q_ge_2819_of_large_diam hcard2 hA hlarge
   · obtain ⟨hcard0, hSid0, h0, hD_mem, hD_le, hQ_eq⟩ := sidon_shift_to_zero hne hA
     rw [← hQ_eq]
     have hlt' : A.max' hne - A.min' hne < 2 * (A.image (fun a => a - A.min' hne)).card ^ 2 := by
       rw [hcard0]; omega
-    exact Q_ge_25_of_small_diam hSid0 h0 hD_mem hD_le (by omega) hlt'
+    exact Q_ge_2819_of_small_diam hSid0 h0 hD_mem hD_le (by omega) hlt'
 
 /-- **Theorem 2B (First-Ever Lean 4 Universal Asymptotic Lower Bound on `Erdos153.f`):**
-Eventually for all sufficiently large `n`, `25 ≤ f n`. -/
-theorem erdos_153_universal_ge_25 : ∀ᶠ n in Filter.atTop, (25 : ℝ) ≤ f n := by
+Eventually for all sufficiently large `n`, `2819/100 ≤ f n`. -/
+theorem erdos_153_universal_ge_2819 : ∀ᶠ n in Filter.atTop, (2819 / 100 : ℝ) ≤ f n := by
   rw [Filter.eventually_atTop]
-  refine ⟨10 ^ 32, fun n hn => ?_⟩
+  refine ⟨10 ^ 36, fun n hn => ?_⟩
   unfold f
   obtain ⟨A_wit, hA_wit⟩ := exists_sidon_of_card n
   have : Nonempty {A : Finset ℕ | A.card = n ∧ IsSidon (A : Set ℕ)} := ⟨⟨A_wit, hA_wit⟩⟩
   refine le_ciInf fun A => ?_
-  exact erdos_153_universal_ge_25_explicit A.2.2 (by rw [A.2.1]; exact hn)
+  exact erdos_153_universal_ge_2819_explicit A.2.2 (by rw [A.2.1]; exact hn)
 
 /-- **Unified Headline Theorem for Erdős Problem #153**:
 Bundles all four core mechanically verified results:
-1. Universal asymptotic lower bound `∀ᶠ n in atTop, 25 ≤ f n` (first-ever Lean 4 universal bound).
+1. Universal asymptotic lower bound `∀ᶠ n in atTop, 2819/100 ≤ f n` (first-ever Lean 4 universal bound).
 2. Exact finite-`n` zero-error-term Two-Endpoint Shell Inequality.
 3. Explicit `Ω(log n / M^2)` lower bound for bounded-endpoint-density Sidon sets at arbitrary diameter `D`.
 4. Explicit `Ω(log log n)` lower bound beyond `L^∞` under `√(log(1/r))` endpoint density growth. -/
 theorem erdos_153_all_headline :
-    (∀ᶠ n in Filter.atTop, (25 : ℝ) ≤ f n) ∧
+    (∀ᶠ n in Filter.atTop, (2819 / 100 : ℝ) ≤ f n) ∧
     (∀ (A : Finset ℕ) (hne : A.Nonempty) (K : ℕ) (x : ℕ → ℝ),
       x 0 = 0 → (∀ k < K, x k ≤ x (k + 1)) → x K ≤ ((A.max' hne - A.min' hne : ℕ) : ℝ) →
       ∑ k ∈ Finset.range K,
@@ -3604,7 +5903,7 @@ theorem erdos_153_all_headline :
        (∀ j < K, rhoR A hne j ^ 2 ≤ M ^ 2 * ((j : ℝ) + 1))) →
       (((A.max' hne - A.min' hne : ℕ) : ℝ) ^ 2 / (4 * ((A + A).card : ℝ) * (A.card : ℝ) ^ 2)) *
         (1 / (M ^ 2 + 2)) * ∑ j ∈ Finset.range K, (1 / ((j : ℝ) + 1)) ≤ Q A) :=
-  ⟨erdos_153_universal_ge_25,
+  ⟨erdos_153_universal_ge_2819,
    fun _ hne _ x hx0 hxm hxK => two_endpoint_shell_bound hne x hx0 hxm hxK,
    fun _ hne _ hK h2K _ hM hb => bounded_endpoint_density_log_lower hne hK h2K hM hb,
    fun _ hne _ hK h2K _ hM hb => sqrt_log_endpoint_density_lower hne hK h2K hM hb⟩
@@ -3667,9 +5966,9 @@ theorem f_eq_upstream : Erdos153Upstream.f = f := by
   intro A
   exact (Q_eq_upstream_body A.1).symm
 
-/-- **Headline (upstream constant):** eventually for all `n`, `25 ≤ Erdos153.f n`. -/
-theorem erdos_153_upstream_universal_ge_25 : ∀ᶠ n in Filter.atTop, (25 : ℝ) ≤ Erdos153Upstream.f n := by
+/-- **Headline (upstream constant):** eventually for all `n`, `2819/100 ≤ Erdos153.f n`. -/
+theorem erdos_153_upstream_universal_ge_2819 : ∀ᶠ n in Filter.atTop, (2819 / 100 : ℝ) ≤ Erdos153Upstream.f n := by
   rw [f_eq_upstream]
-  exact erdos_153_universal_ge_25
+  exact erdos_153_universal_ge_2819
 
 end Erdos153Quantitative

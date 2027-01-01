@@ -8,18 +8,21 @@
     "positive_controls": {
       "certificate_exact": true,
       "minimizer_n14_identities": true,
-      "final_chain_at_1e32": true,
+      "final_chain_at_1e36": true,
       "certificate_errors": []
     },
     "negative_controls": {
       "corrupted_j_int_rejected": true,
       "zero_weight_rejected": true,
       "R_plus_1_rejected": true,
+      "wrong_split_rejected": true,
       "infeasible_R_rejected": true,
-      "infeasible_C_26_rejected": true,
+      "infeasible_shift_rejected": true,
+      "radii_threshold_mismatch_rejected": true,
       "non_sidon_rejected": true,
       "threshold_1e16_rejected": true,
-      "wrong_fourth_root_rejected": true
+      "wrong_fourth_root_rejected": true,
+      "target_too_high_rejected": true
     },
     "positive_control_passed": true,
     "negative_controls_passed": true
@@ -27,93 +30,96 @@
   "verify": {
     "parsed_from_lean": {
       "H_num_head": [
-        209,
-        139,
-        111,
-        95,
-        85,
-        77
+        5952,
+        3955,
+        3151,
+        2724,
+        2375,
+        2159
       ],
       "j_int_head": [
-        21,
-        14,
-        11,
-        10,
-        9,
-        8
+        60,
+        40,
+        32,
+        27,
+        24,
+        22
       ],
       "W_int_head": [
-        1100,
-        827,
-        721,
-        659
+        5000,
+        3803,
+        3336,
+        3064
       ],
-      "R_32_100": 146200,
-      "C_100": 2504,
+      "R": 1232784,
+      "shift": 2822,
       "b_radii": [
-        27,
-        13,
-        4
+        220,
+        116,
+        36
       ],
       "b_thresholds": [
         [
-          26,
+          219,
           4
         ],
         [
-          12,
+          115,
           4
         ],
         [
-          3,
+          35,
           4
         ]
       ],
-      "p_idx_fold_62": true,
-      "n_threshold_exp": 32,
-      "final_C_num": 2504,
-      "final_R_div": 3200,
-      "final_K0": 436,
+      "p_idx_fold_510": true,
+      "bin_fold_256": true,
+      "n_threshold_exp": 36,
+      "headline": 2819,
+      "final_C_num": 2822,
+      "final_R_div": 25600,
+      "final_err": 28000,
+      "final_K0": "3542.4",
       "final_linear_terms_present": true,
-      "final_target_num": 2502,
-      "split_13000": 13000
+      "final_target_num": 2820,
+      "split": 112000
     },
     "certificate_exact": {
-      "K_10": [
-        4368,
-        1932,
-        1232,
-        900,
+      "K_100": [
+        354240,
+        156400,
+        99264,
+        74196,
         "..."
       ],
-      "sum_H_num": 1990,
-      "R_32_100": 146200,
-      "R_over_3200_exact": "731/16",
-      "min_row_slack": "11600",
-      "max_test_quotient_over_R": 0.9990227602533818,
-      "C": "626/25",
-      "R_over_3200": "731/16",
+      "sum_H_num": 168098,
+      "R": 1232784,
+      "R_over_25600_exact": "77049/1600",
+      "min_row_slack": "141204",
+      "max_test_quotient_over_R": 0.9996572442324213,
+      "C": "1411/50",
+      "R_over_25600": "77049/1600",
       "pointwise_gap_quad_checked_d_up_to": 3000
     },
     "spectral_cross_check_float": {
-      "lambda_max_float": 146057.16441828915,
-      "R": 146200,
-      "lambda_max_over_R": 0.9990230124369983,
-      "rayleigh_W_float": 146057.1275490444,
+      "lambda_max_float": 1232361.50578069,
+      "R": 1232784,
+      "lambda_max_over_R": 0.9996572844721296,
+      "rayleigh_W_float": 1232361.4561738214,
       "schur_consistent": true
     },
     "hR_eq_r_identity_exact": true,
-    "final_chain_at_1e32": {
-      "n": 100000000000000000000000000000000,
-      "n_fourth_root_used": 100000000,
-      "herr1": "2193/8000000",
-      "herr2": "110700000000000000000000000000002309/12500000000000000000000000000000000000000000000000000000000000000",
+    "final_chain_at_1e36": {
+      "n": 1000000000000000000000000000000000000,
+      "n_fourth_root_used": 1000000000,
+      "herr1": "539343/400000000",
+      "herr2": "8871000000000000000000000000000000017837/1250000000000000000000000000000000000000000000000000000000000000000000000",
       "herr1_le_1pct": true,
       "herr2_le_1pct": true,
       "bound_ge_target": true,
-      "final_ge_25": true,
-      "Q_lower_bound_exact": "2502000000000000000000000000000000/100000000000000000000000000000001",
-      "Q_lower_bound_float": 25.02,
+      "final_ge_headline": true,
+      "Q_lower_bound_exact": "28200000000000000000000000000000000000/1000000000000000000000000000000000001",
+      "Q_lower_bound_float": 28.2,
       "ok": true
     },
     "concrete_sidon_sets": [
@@ -142,7 +148,7 @@
           168,
           172
         ],
-        "schur_quotient_float": 73323.556
+        "schur_quotient_float": 167946.714
       },
       {
         "name": "erdos_turan_p17",
@@ -169,7 +175,7 @@
           100,
           104
         ],
-        "schur_quotient_float": 80123.294
+        "schur_quotient_float": 121127.647
       },
       {
         "name": "erdos_turan_p37",
@@ -196,7 +202,7 @@
           564,
           524
         ],
-        "schur_quotient_float": 123124.235
+        "schur_quotient_float": 191391.243
       },
       {
         "name": "erdos_turan_p73",
@@ -223,7 +229,7 @@
           2180,
           2168
         ],
-        "schur_quotient_float": 136876.509
+        "schur_quotient_float": 347313.178
       },
       {
         "name": "erdos_turan_p257",
@@ -250,7 +256,7 @@
           28540,
           28400
         ],
-        "schur_quotient_float": 139595.339
+        "schur_quotient_float": 1174649.058
       },
       {
         "name": "erdos_turan_p1009",
@@ -277,7 +283,7 @@
           434980,
           437368
         ],
-        "schur_quotient_float": 139120.716
+        "schur_quotient_float": 1158365.061
       },
       {
         "name": "ruzsa_p17",
@@ -304,7 +310,7 @@
           200,
           184
         ],
-        "schur_quotient_float": 58921.2
+        "schur_quotient_float": 116200.875
       },
       {
         "name": "ruzsa_p37",
@@ -331,7 +337,7 @@
           1016,
           960
         ],
-        "schur_quotient_float": 79297.684
+        "schur_quotient_float": 179480.6
       },
       {
         "name": "ruzsa_p73",
@@ -358,7 +364,7 @@
           3208,
           3232
         ],
-        "schur_quotient_float": 109350.407
+        "schur_quotient_float": 305895.87
       },
       {
         "name": "ruzsa_p257",
@@ -385,7 +391,7 @@
           45208,
           44956
         ],
-        "schur_quotient_float": 123766.565
+        "schur_quotient_float": 592578.422
       },
       {
         "name": "ruzsa_p1013",
@@ -412,10 +418,10 @@
           686436,
           686088
         ],
-        "schur_quotient_float": 134352.292
+        "schur_quotient_float": 928110.183
       }
     ],
-    "note_small_n": "Q(A_14) = 338/35 < 25: the bound is asymptotic (n >= 10^32), as stated.",
+    "note_small_n": "Q(A_14) = 338/35 < 28.19: the bound is asymptotic (n >= 10^36), as stated.",
     "independent_recomputation": true,
     "independent_method": "power-iteration lambda_max(M) <= R (float) + exact AM-GM test vectors + exact final-chain replay"
   }

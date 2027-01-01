@@ -1,9 +1,9 @@
 {
-  "checked_at": "2026-12-31T13:20:43.335041+00:00",
+  "checked_at": "2027-01-01T13:06:02.485380+00:00",
   "problem_dir": "/mnt/w/pods/mathmining/problems/erdos-153",
   "problem": 153,
   "claim": "partial",
-  "bundle_sha256": "336a012897bf72547dd0a730a59813770d06d0d3e66d1019e4b04f6b1a9728b1",
+  "bundle_sha256": "577adfaa4b15d0b0090705cd2d30cdf07785017648cb34c9731a909f1efc9179",
   "verdict": "PASS",
   "checks": {
     "circuit_breaker": {
@@ -24,7 +24,7 @@
     },
     "ai_disclosure": {
       "ok": true,
-      "detail": "394 chars"
+      "detail": "375 chars"
     },
     "literature_gate": {
       "ok": true,
@@ -32,7 +32,7 @@
     },
     "submission_md": {
       "ok": true,
-      "detail": "15861 chars, clean"
+      "detail": "18466 chars, clean"
     },
     "mechanical_lean": {
       "ok": true,
