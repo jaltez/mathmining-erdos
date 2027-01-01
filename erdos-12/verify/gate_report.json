@@ -1,0 +1,55 @@
+{
+  "checked_at": "2027-01-01T20:48:02.034335+00:00",
+  "problem_dir": "/mnt/w/pods/mathmining/problems/erdos-12",
+  "problem": 12,
+  "claim": "solved",
+  "bundle_sha256": "b1faf2f0b7bec6a1291f53dc9700a41c3316abe126c21e20aa0abab6b5b7524f",
+  "verdict": "PASS",
+  "checks": {
+    "circuit_breaker": {
+      "ok": true,
+      "detail": "clear"
+    },
+    "manifest_problem": {
+      "ok": true,
+      "detail": "Erdős #12"
+    },
+    "manifest_claim": {
+      "ok": true,
+      "detail": "solved"
+    },
+    "manifest_vmode": {
+      "ok": true,
+      "detail": "lean"
+    },
+    "ai_disclosure": {
+      "ok": true,
+      "detail": "395 chars"
+    },
+    "literature_gate": {
+      "ok": true,
+      "detail": "GATE1_DECISION: PROCEED"
+    },
+    "submission_md": {
+      "ok": true,
+      "detail": "9288 chars, clean"
+    },
+    "mechanical_lean": {
+      "ok": true,
+      "detail": "check_lean.sh accepted Erdos12.erdos_12_all"
+    },
+    "adversarial_blind_omp": {
+      "ok": true,
+      "detail": "PASS (0 open objections)"
+    },
+    "adversarial_blind_neon": {
+      "ok": true,
+      "detail": "PASS (0 open objections)"
+    },
+    "live_novelty": {
+      "ok": true,
+      "detail": "live page + 2026 registry checked (https://erdosproblemaday.com/problem/12): no blocking closure detected"
+    }
+  },
+  "failures": []
+}
