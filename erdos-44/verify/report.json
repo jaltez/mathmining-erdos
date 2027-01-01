@@ -58,6 +58,14 @@
       "density_ineq": {
         "holds": true,
         "why": "8 eps^2 M^2 >= RHS^2 : True"
+      },
+      "density_one_witness": {
+        "p": 211,
+        "N": 10,
+        "M": 44519,
+        "size_union": 211,
+        "holds": true,
+        "why": "(1-eps)^2 M <= K^2 : True"
       }
     },
     "negative_controls": {
@@ -66,7 +74,9 @@
       "undeleted_block_rejected": true,
       "small_shift_rejected": true,
       "too_small_density_budget_rejected": true,
-      "composite_bose_chowla_rejected": true
+      "composite_bose_chowla_rejected": true,
+      "density_one_budget_rejected": true,
+      "missing_difference_cover_rejected": true
     },
     "positive_control_passed": true,
     "negative_controls_passed": true
@@ -81,11 +91,19 @@
           "sorry": false,
           "admit": false,
           "native_decide": false,
+          "implemented_by": false,
+          "extern": false,
           "axiom": false,
-          "unsafe": false
+          "unsafe": false,
+          "debug_option": false,
+          "opaque": false
         },
         "facts": {
           "main_theorem": true,
+          "density_one_theorem": true,
+          "modular_sidon": true,
+          "difference_cover": true,
+          "shift_pair": true,
           "namespace": true,
           "bose_chowla_theorem": true,
           "separated_lemma": true,
@@ -342,6 +360,56 @@
         "p_gt_8N2_over_eps": true,
         "holds": true,
         "why": "8 eps^2 M^2 >= RHS^2 : True"
+      },
+      "density_one_small_prefix_witnesses": {
+        "pair_1_4_p211": {
+          "A": [
+            1,
+            4
+          ],
+          "p": 211,
+          "M": 44519,
+          "B_size": 209,
+          "union_size": 211,
+          "dropped_le_N": 2,
+          "ineq_1_minus_1_over_10_holds": true,
+          "why": "(1-eps)^2 M <= K^2 : True"
+        },
+        "pair_1_9_p211": {
+          "A": [
+            1,
+            9
+          ],
+          "p": 211,
+          "M": 44519,
+          "B_size": 209,
+          "union_size": 211,
+          "dropped_le_N": 2,
+          "ineq_1_minus_1_over_10_holds": true,
+          "why": "(1-eps)^2 M <= K^2 : True"
+        },
+        "singleton_7_p83": {
+          "A": [
+            7
+          ],
+          "p": 83,
+          "M": 6887,
+          "B_size": 82,
+          "union_size": 83,
+          "dropped_le_N": 1,
+          "ineq_1_minus_1_over_10_holds": true,
+          "why": "(1-eps)^2 M <= K^2 : True"
+        },
+        "empty_p83": {
+          "A": [],
+          "p": 83,
+          "M": 6887,
+          "B_size": 82,
+          "union_size": 82,
+          "dropped_le_N": 1,
+          "ineq_1_minus_1_over_10_holds": true,
+          "why": "(1-eps)^2 M <= K^2 : True"
+        }
       },
       "asymptotic_sanity": [
         {

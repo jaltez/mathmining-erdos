@@ -16,6 +16,7 @@ Ingredients:
 No `sorry`, no `native_decide`; the Lean kernel verifies the proof.
 -/
 import Mathlib.FieldTheory.Finite.GaloisField
+import Mathlib.Data.Nat.ModEq
 import Mathlib.GroupTheory.SpecificGroups.Cyclic
 import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.NumberTheory.Bertrand
@@ -795,5 +796,600 @@ end Final
 
 end Separated
 
-end Erdos44Quantitative
+section DensityOneSmall
 
+/-- Modular Sidon property: all unordered pair sums (with repetitions) are distinct
+modulo `V`. -/
+def ModSidon (V : ℕ) (S : Finset ℕ) : Prop :=
+  ∀ i₁ ∈ S, ∀ j₁ ∈ S, ∀ i₂ ∈ S, ∀ j₂ ∈ S,
+    (i₁ + i₂) ≡ (j₁ + j₂) [MOD V] →
+      (i₁ = j₁ ∧ i₂ = j₂) ∨ (i₁ = j₂ ∧ i₂ = j₁)
+
+lemma modSidon_to_isSidon {V : ℕ} {S : Finset ℕ} (hS : ModSidon V S) :
+    IsSidon (S : Set ℕ) := by
+  intro i₁ hi₁ j₁ hj₁ i₂ hi₂ j₂ hj₂ hsum
+  have hi₁' : i₁ ∈ S := by simpa using hi₁
+  have hj₁' : j₁ ∈ S := by simpa using hj₁
+  have hi₂' : i₂ ∈ S := by simpa using hi₂
+  have hj₂' : j₂ ∈ S := by simpa using hj₂
+  exact hS i₁ hi₁' j₁ hj₁' i₂ hi₂' j₂ hj₂' (by rw [hsum])
+
+/-- The modular Bose–Chowla four-point power identity. -/
+lemma e_sum_pow_eq (p : ℕ) [Fact p.Prime] (g : (K p)ˣ)
+    (hgen : ∀ u : (K p)ˣ, u ∈ Subgroup.zpowers g)
+    (x₁ y₁ x₂ y₂ : ZMod p)
+    (hpow : g ^ ((e p g hgen x₁ : ℕ) + (e p g hgen y₁ : ℕ)) =
+      g ^ ((e p g hgen x₂ : ℕ) + (e p g hgen y₂ : ℕ))) :
+    ((e p g hgen x₁ : ℕ) = (e p g hgen x₂ : ℕ) ∧
+        (e p g hgen y₁ : ℕ) = (e p g hgen y₂ : ℕ)) ∨
+      ((e p g hgen x₁ : ℕ) = (e p g hgen y₂ : ℕ) ∧
+        (e p g hgen y₁ : ℕ) = (e p g hgen x₂ : ℕ)) := by
+  have hunits : phi p g hgen x₁ * phi p g hgen y₁ =
+      phi p g hgen x₂ * phi p g hgen y₂ := by
+    rw [← g_pow_e p g hgen x₁, ← g_pow_e p g hgen y₁, ← g_pow_e p g hgen x₂,
+      ← g_pow_e p g hgen y₂, ← pow_add, ← pow_add, hpow]
+  have hK : ((g : K p) + algebraMap (ZMod p) (K p) x₁) *
+        ((g : K p) + algebraMap (ZMod p) (K p) y₁)
+      = ((g : K p) + algebraMap (ZMod p) (K p) x₂) *
+        ((g : K p) + algebraMap (ZMod p) (K p) y₂) := by
+    have := congrArg (fun u : (K p)ˣ => (u : K p)) hunits
+    simpa [phi_coe] using this
+  have hlin : (g : K p) * algebraMap (ZMod p) (K p) (x₁ + y₁ - x₂ - y₂)
+      = algebraMap (ZMod p) (K p) (x₂ * y₂ - x₁ * y₁) := by
+    simp only [map_sub, map_add, map_mul]
+    linear_combination hK
+  have hzero : x₁ + y₁ - x₂ - y₂ = 0 := by
+    by_contra hs
+    have hs0 : algebraMap (ZMod p) (K p) (x₁ + y₁ - x₂ - y₂) ≠ 0 := by
+      intro h
+      apply hs
+      exact emb_injective p (by simpa using h)
+    have hg_eq : (g : K p) = algebraMap (ZMod p) (K p) ((x₂ * y₂ - x₁ * y₁) *
+        (x₁ + y₁ - x₂ - y₂)⁻¹) := by
+      rw [map_mul, map_inv₀]
+      refine mul_right_cancel₀ (b := algebraMap (ZMod p) (K p) (x₁ + y₁ - x₂ - y₂)) hs0 ?_
+      rw [hlin, mul_assoc, inv_mul_cancel₀ hs0, mul_one]
+    exact gen_not_mem_range p g (orderOf_g p g hgen) ⟨_, hg_eq.symm⟩
+  have hzero2 : x₂ * y₂ - x₁ * y₁ = 0 := by
+    have hs : algebraMap (ZMod p) (K p) (x₁ + y₁ - x₂ - y₂) = 0 := by rw [hzero, map_zero]
+    have hr : algebraMap (ZMod p) (K p) (x₂ * y₂ - x₁ * y₁) = 0 := by
+      rw [← hlin, hs, mul_zero]
+    exact emb_injective p (by simpa using hr)
+  have h1 : x₁ + y₁ = x₂ + y₂ := by linear_combination hzero
+  have h2 : x₁ * y₁ = x₂ * y₂ := by linear_combination -hzero2
+  rcases four_point x₁ y₁ x₂ y₂ h1 h2 with ⟨hxx, hyy⟩ | ⟨hxy, hyx⟩
+  · left
+    constructor
+    · exact congrArg Fin.val (congrArg (e p g hgen) hxx)
+    · exact congrArg Fin.val (congrArg (e p g hgen) hyy)
+  · right
+    constructor
+    · exact congrArg Fin.val (congrArg (e p g hgen) hxy)
+    · exact congrArg Fin.val (congrArg (e p g hgen) hyx)
+
+lemma bcSet_modSidon (p : ℕ) [Fact p.Prime] (g : (K p)ˣ)
+    (hgen : ∀ u : (K p)ˣ, u ∈ Subgroup.zpowers g) :
+    ModSidon (p ^ 2 - 1) (bcSet p g hgen) := by
+  intro i₁ hi₁ j₁ hj₁ i₂ hi₂ j₂ hj₂ hmod
+  obtain ⟨x₁, -, hx₁⟩ := Finset.mem_image.mp hi₁
+  obtain ⟨y₁, -, hy₁⟩ := Finset.mem_image.mp hi₂
+  obtain ⟨x₂, -, hx₂⟩ := Finset.mem_image.mp hj₁
+  obtain ⟨y₂, -, hy₂⟩ := Finset.mem_image.mp hj₂
+  have hZ : (((i₁ + i₂ : ℕ) : ZMod (p ^ 2 - 1)) =
+      ((j₁ + j₂ : ℕ) : ZMod (p ^ 2 - 1))) := by
+    rw [ZMod.natCast_eq_natCast_iff']
+    exact hmod
+  have hmod' : (i₁ + i₂) ≡ (j₁ + j₂) [MOD orderOf g] := by
+    rw [orderOf_g p g hgen]
+    exact (ZMod.natCast_eq_natCast_iff _ _ _).mp hZ
+  have hpow : g ^ (i₁ + i₂) = g ^ (j₁ + j₂) := (pow_eq_pow_iff_modEq).mpr hmod'
+  have hpow' : g ^ ((e p g hgen x₁ : ℕ) + (e p g hgen y₁ : ℕ)) =
+      g ^ ((e p g hgen x₂ : ℕ) + (e p g hgen y₂ : ℕ)) := by
+    rw [hx₁, hy₁, hx₂, hy₂]
+    exact hpow
+  rcases e_sum_pow_eq p g hgen x₁ y₁ x₂ y₂ hpow' with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · left
+    exact ⟨by rw [← hx₁, ← hx₂, h1], by rw [← hy₁, ← hy₂, h2]⟩
+  · right
+    exact ⟨by rw [← hx₁, ← hy₂, h1], by rw [← hy₁, ← hx₂, h2]⟩
+
+lemma mod_cancel_shift {V t a₁ a₂ b₁ b₂ : ℕ}
+    (h : (((a₁ + t) % V + (a₂ + t) % V) % V) =
+         (((b₁ + t) % V + (b₂ + t) % V) % V)) :
+    (a₁ + a₂) % V = (b₁ + b₂) % V := by
+  have casteq : ∀ x : ℕ, (((x + t) % V : ℕ) : ZMod V) = ((x + t : ℕ) : ZMod V) := by
+    intro x
+    rw [ZMod.natCast_eq_natCast_iff']
+    exact Nat.mod_mod _ _
+  have hZ : (((a₁ + t) % V : ℕ) : ZMod V) + (((a₂ + t) % V : ℕ) : ZMod V) =
+      (((b₁ + t) % V : ℕ) : ZMod V) + (((b₂ + t) % V : ℕ) : ZMod V) := by
+    have h' := (ZMod.natCast_eq_natCast_iff' _ _ V).mpr h
+    push_cast at h'
+    exact h'
+  rw [casteq, casteq, casteq, casteq] at hZ
+  push_cast at hZ
+  have hZ2 : ((a₁ + a₂ : ℕ) : ZMod V) = ((b₁ + b₂ : ℕ) : ZMod V) := by
+    have : ((a₁ + a₂ : ℕ) : ZMod V) + (2 * (t : ZMod V)) =
+        ((b₁ + b₂ : ℕ) : ZMod V) + (2 * (t : ZMod V)) := by
+      push_cast
+      linear_combination hZ
+    exact add_right_cancel this
+  exact (ZMod.natCast_eq_natCast_iff' (a₁ + a₂) (b₁ + b₂) V).mp hZ2
+
+lemma modSidon_shift {V t : ℕ} {S : Finset ℕ} (hS : ModSidon V S) :
+    ModSidon V (S.image (fun a => (a + t) % V)) := by
+  intro i₁ hi₁ j₁ hj₁ i₂ hi₂ j₂ hj₂ hmod
+  obtain ⟨a₁, ha₁, rfl⟩ := Finset.mem_image.mp hi₁
+  obtain ⟨b₁, hb₁, rfl⟩ := Finset.mem_image.mp hj₁
+  obtain ⟨a₂, ha₂, rfl⟩ := Finset.mem_image.mp hi₂
+  obtain ⟨b₂, hb₂, rfl⟩ := Finset.mem_image.mp hj₂
+  have hbase := mod_cancel_shift (V := V) (t := t) (a₁ := a₁) (a₂ := a₂)
+    (b₁ := b₁) (b₂ := b₂) hmod
+  rcases hS a₁ ha₁ b₁ hb₁ a₂ ha₂ b₂ hb₂ hbase with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · left
+    exact ⟨by rw [h1], by rw [h2]⟩
+  · right
+    exact ⟨by rw [h1], by rw [h2]⟩
+
+lemma shiftMod_inj {V t a b : ℕ} (ha : a < V) (hb : b < V)
+    (h : (a + t) % V = (b + t) % V) : a = b := by
+  have h1 : (((a + t) % V : ℕ) : ZMod V) = ((a + t : ℕ) : ZMod V) := by
+    rw [ZMod.natCast_eq_natCast_iff']
+    exact Nat.mod_mod _ _
+  have h2 : (((b + t) % V : ℕ) : ZMod V) = ((b + t : ℕ) : ZMod V) := by
+    rw [ZMod.natCast_eq_natCast_iff']
+    exact Nat.mod_mod _ _
+  have hZ : ((a + t : ℕ) : ZMod V) = ((b + t : ℕ) : ZMod V) := by
+    rw [← h1, ← h2, h]
+  have hZ' : ((a : ZMod V) = (b : ZMod V)) := by
+    push_cast at hZ
+    exact add_right_cancel hZ
+  have hmod := (ZMod.natCast_eq_natCast_iff a b V).mp hZ'
+  simp only [Nat.ModEq] at hmod
+  rw [Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb] at hmod
+  exact hmod
+
+lemma card_shiftMod_of_lt {V t : ℕ} {S : Finset ℕ} (hS : ∀ a ∈ S, a < V) :
+    (S.image (fun a => (a + t) % V)).card = S.card := by
+  rw [Finset.card_image_of_injOn]
+  intro a ha b hb hab
+  exact shiftMod_inj (hS a (by simpa using ha)) (hS b (by simpa using hb)) hab
+
+lemma card_filter_le_of_modSidon {V N : ℕ} {S : Finset ℕ} (hS : ModSidon V S) :
+    (S.filter (fun x => x ≤ N)).card ≤ 2 * N + 1 := by
+  classical
+  set D : Finset ℕ := S.filter (fun x => x ≤ N) with hD
+  have hDsub : ∀ x ∈ D, x ≤ N := by
+    intro x hx
+    have hx' : x ∈ S ∧ x ≤ N := by simpa [hD] using hx
+    exact hx'.2
+  have hDmem : ∀ x ∈ D, x ∈ S := by
+    intro x hx
+    have hx' : x ∈ S ∧ x ≤ N := by simpa [hD] using hx
+    exact hx'.1
+  have hinj : Set.InjOn (fun p : ℕ × ℕ => ((p.1 : ℤ) - (p.2 : ℤ))) (D.offDiag : Set (ℕ × ℕ)) := by
+    rintro ⟨a, b⟩ hab ⟨c, d⟩ hcd heq
+    simp only [Finset.mem_coe, Finset.mem_offDiag] at hab hcd
+    have hsum : a + d = c + b := by
+      have : (a : ℤ) - b = (c : ℤ) - d := heq
+      omega
+    have hmod : (a + d) ≡ (c + b) [MOD V] := by rw [hsum]
+    rcases hS a (hDmem a hab.1) c (hDmem c hcd.1) d (hDmem d hcd.2.1)
+        b (hDmem b hab.2.1) hmod with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · exact Prod.ext h1 h2.symm
+    · exact absurd h1 hab.2.2
+  have hmaps : Set.MapsTo (fun p : ℕ × ℕ => ((p.1 : ℤ) - (p.2 : ℤ)))
+      (D.offDiag : Set (ℕ × ℕ)) ((Finset.Icc (-(N : ℤ)) N : Finset ℤ) : Set ℤ) := by
+    rintro ⟨a, b⟩ hab
+    simp only [Finset.mem_coe, Finset.mem_offDiag, Finset.mem_Icc] at hab ⊢
+    have haN := hDsub a hab.1
+    have hbN := hDsub b hab.2.1
+    omega
+  have hcard := Finset.card_le_card_of_injOn (fun p : ℕ × ℕ => ((p.1 : ℤ) - (p.2 : ℤ)))
+    hmaps hinj
+  have hIcc : (Finset.Icc (-(N : ℤ)) N).card = 2 * N + 1 := by
+    rw [Int.card_Icc]
+    omega
+  rw [hIcc] at hcard
+  have hoff : D.offDiag.card = D.card * D.card - D.card := Finset.offDiag_card D
+  rw [hoff] at hcard
+  by_contra hle
+  have hge : 2 * N + 2 ≤ D.card := by omega
+  have hge1 : 2 * N + 1 ≤ D.card - 1 := by omega
+  have hmul : (2 * N + 2) * (2 * N + 1) ≤ D.card * (D.card - 1) :=
+    Nat.mul_le_mul hge hge1
+  have hsub : D.card * D.card - D.card = D.card * (D.card - 1) := by
+    have hk : 1 ≤ D.card := by omega
+    rw [Nat.mul_sub_left_distrib]
+    ring_nf
+    -- maybe avoid ring_nf; alternative omega?
+  have hbig : (2 * N + 2) * (2 * N + 1) ≤ 2 * N + 1 := by
+    have : D.card * (D.card - 1) = D.card * D.card - D.card := hsub.symm
+    omega
+  nlinarith
+
+
+lemma pow_not_mem_range_of_not_dvd (p : ℕ) [Fact p.Prime] (g : (K p)ˣ)
+    (hgen : ∀ u : (K p)ˣ, u ∈ Subgroup.zpowers g) {d : ℕ}
+    (hd : ¬ (p + 1) ∣ d) :
+    (g : K p) ^ d ∉ Set.range (algebraMap (ZMod p) (K p)) := by
+  rintro ⟨y, hy⟩
+  have hy0 : y ≠ 0 := by
+    intro h0
+    rw [h0, map_zero] at hy
+    have hne : (g : K p) ^ d ≠ 0 := pow_ne_zero d (Units.ne_zero g)
+    exact hne hy.symm
+  have hpowK : (((g : K p) ^ d) ^ (p - 1)) = 1 := by
+    rw [← hy, ← map_pow, ZMod.pow_card_sub_one_eq_one hy0, map_one]
+  have hpowU : g ^ (d * (p - 1)) = 1 := by
+    apply Units.ext
+    simp only [Units.val_pow_eq_pow_val, Units.val_one]
+    rw [pow_mul]
+    exact hpowK
+  have hdvd : orderOf g ∣ d * (p - 1) := orderOf_dvd_iff_pow_eq_one.mpr hpowU
+  rw [orderOf_g p g hgen] at hdvd
+  have hp1 : 0 < p - 1 := by have := p_two_le p; omega
+  have hfact : p ^ 2 - 1 = (p - 1) * (p + 1) := by
+    have h1 : 1 ≤ p := by have := p_two_le p; omega
+    zify [h1, show 1 ≤ p ^ 2 by nlinarith]
+    ring
+  rw [hfact] at hdvd
+  rw [mul_comm d (p - 1)] at hdvd
+  exact hd (Nat.dvd_of_mul_dvd_mul_left hp1 hdvd)
+
+/-- Every residue `d` with `0 < d < p+1` is a difference of two Bose–Chowla exponents
+modulo `p²−1`. -/
+lemma bcSet_diff_cover (p : ℕ) [Fact p.Prime] (g : (K p)ˣ)
+    (hgen : ∀ u : (K p)ˣ, u ∈ Subgroup.zpowers g) {d : ℕ}
+    (hdpos : 0 < d) (hdlt : d < p + 1) :
+    ∃ x y : ZMod p,
+      (e p g hgen x : ℕ) ≡ d + (e p g hgen y : ℕ) [MOD p ^ 2 - 1] := by
+  classical
+  letI : Fintype (K p) := Fintype.ofFinite (K p)
+  have hdndvd : ¬ (p + 1) ∣ d := by
+    intro h; have := Nat.le_of_dvd hdpos h; omega
+  have hz_not : (g : K p) ^ d ∉ Set.range (algebraMap (ZMod p) (K p)) :=
+    pow_not_mem_range_of_not_dvd p g hgen hdndvd
+  let z : K p := (g : K p) ^ d
+  let L : ZMod p × ZMod p → K p := fun q =>
+    algebraMap (ZMod p) (K p) q.1 - z * algebraMap (ZMod p) (K p) q.2
+  have hLinj : Function.Injective L := by
+    rintro ⟨x, y⟩ ⟨x', y'⟩ h
+    have h' : algebraMap (ZMod p) (K p) x - z * algebraMap (ZMod p) (K p) y =
+        algebraMap (ZMod p) (K p) x' - z * algebraMap (ZMod p) (K p) y' := h
+    have hdiff : algebraMap (ZMod p) (K p) (x - x') =
+        z * algebraMap (ZMod p) (K p) (y - y') := by
+      rw [map_sub, map_sub]
+      linear_combination h'
+    have hyeq : y = y' := by
+      by_contra hne
+      have hsub : algebraMap (ZMod p) (K p) (y - y') ≠ 0 := by
+        intro hzero
+        have : y - y' = 0 := emb_injective p (by simpa using hzero)
+        exact hne (sub_eq_zero.mp this)
+      have hz_eq : z = algebraMap (ZMod p) (K p) ((x - x') * (y - y')⁻¹) := by
+        rw [map_mul, map_inv₀]
+        refine mul_right_cancel₀ (b := algebraMap (ZMod p) (K p) (y - y')) hsub ?_
+        rw [mul_assoc, inv_mul_cancel₀ hsub, mul_one]
+        exact hdiff.symm
+      dsimp [z] at hz_eq
+      exact hz_not ⟨_, hz_eq.symm⟩
+    have hsub0 : algebraMap (ZMod p) (K p) (y - y') = 0 := by
+      rw [hyeq, sub_self, map_zero]
+    have hxsub : algebraMap (ZMod p) (K p) (x - x') = 0 := by
+      rw [hdiff, hsub0, mul_zero]
+    have hxeq : x = x' := sub_eq_zero.mp (emb_injective p (by simpa using hxsub))
+    exact Prod.ext hxeq hyeq
+  have hcard : Fintype.card (ZMod p × ZMod p) = Fintype.card (K p) := by
+    rw [Fintype.card_prod, ZMod.card, Fintype.card_eq_nat_card, card_K]
+    ring
+  have hLsurj : Function.Surjective L := by
+    have hbij := (Fintype.bijective_iff_injective_and_card L).mpr ⟨hLinj, hcard⟩
+    exact hbij.2
+  let w : K p := (g : K p) * ((g : K p) ^ d - 1)
+  obtain ⟨⟨x, y⟩, hxy⟩ := hLsurj w
+  have hxy' : algebraMap (ZMod p) (K p) x - (g : K p) ^ d * algebraMap (ZMod p) (K p) y =
+      (g : K p) * ((g : K p) ^ d - 1) := hxy
+  have hx_eq : algebraMap (ZMod p) (K p) x =
+      (g : K p) ^ d * algebraMap (ZMod p) (K p) y +
+        (g : K p) * ((g : K p) ^ d - 1) := by
+    linear_combination hxy'
+  have hgoalK : (g : K p) + algebraMap (ZMod p) (K p) x =
+      (g : K p) ^ d * ((g : K p) + algebraMap (ZMod p) (K p) y) := by
+    rw [hx_eq]
+    ring
+  have hphi : phi p g hgen x = g ^ d * phi p g hgen y := by
+    apply Units.ext
+    simp only [Units.val_mul, Units.val_pow_eq_pow_val, phi_coe]
+    exact hgoalK
+  have hpow : (g : (K p)ˣ) ^ (e p g hgen x : ℕ) = g ^ (d + (e p g hgen y : ℕ)) := by
+    rw [g_pow_e p g hgen x, hphi, pow_add, g_pow_e p g hgen y]
+  have hmod' : (e p g hgen x : ℕ) ≡ (d + (e p g hgen y : ℕ)) [MOD orderOf g] :=
+    (pow_eq_pow_iff_modEq).mp hpow
+  have hmod : (e p g hgen x : ℕ) ≡ (d + (e p g hgen y : ℕ)) [MOD p ^ 2 - 1] := by
+    rwa [orderOf_g p g hgen] at hmod'
+  exact ⟨x, y, hmod⟩
+
+lemma shift_contains_pair (p : ℕ) [Fact p.Prime] (g : (K p)ˣ)
+    (hgen : ∀ u : (K p)ˣ, u ∈ Subgroup.zpowers g) {N a₁ a₂ : ℕ}
+    (ha₁ : a₁ ≤ N) (ha₂ : a₂ ≤ N) (hlt : a₁ < a₂) (hpN : 2 * N + 2 < p) :
+    ∃ t : ℕ, a₁ ∈ (bcSet p g hgen).image (fun b => (b + t) % (p ^ 2 - 1)) ∧
+      a₂ ∈ (bcSet p g hgen).image (fun b => (b + t) % (p ^ 2 - 1)) := by
+  classical
+  have hp2 : 2 ≤ p := (Fact.out (p := Nat.Prime p)).two_le
+  have hp3 : 3 ≤ p := by omega
+  have hN1 : 1 ≤ N := by omega
+  have hVdef : p ^ 2 - 1 = (p - 1) * (p + 1) := by
+    have h1 : 1 ≤ p := by omega
+    zify [h1, show 1 ≤ p ^ 2 by nlinarith]
+    ring
+  have hNV : N < p ^ 2 - 1 := by
+    have hpN' : N + 2 < p := by omega
+    have hsq : p ≤ p ^ 2 := by nlinarith
+    omega
+  set V : ℕ := p ^ 2 - 1 with hV
+  set d : ℕ := a₂ - a₁ with hd
+  have hdpos : 0 < d := by omega
+  have hdlt : d < p + 1 := by omega
+  obtain ⟨x, y, hmod⟩ := bcSet_diff_cover p g hgen hdpos hdlt
+  set s : ℕ := (e p g hgen y : ℕ) with hs
+  have hslt : s < V := by
+    rw [hs, hV]
+    exact (e p g hgen y).isLt
+  set t : ℕ := a₁ + V - s with ht
+  have hst : s + t = a₁ + V := by rw [ht]; omega
+  have ha1ltV : a₁ < V := by omega
+  have ha2ltV : a₂ < V := by omega
+  have hey_mem : (e p g hgen y : ℕ) ∈ bcSet p g hgen := by
+    rw [bcSet]
+    exact Finset.mem_image.mpr ⟨y, Finset.mem_univ _, rfl⟩
+  have hex_mem : (e p g hgen x : ℕ) ∈ bcSet p g hgen := by
+    rw [bcSet]
+    exact Finset.mem_image.mpr ⟨x, Finset.mem_univ _, rfl⟩
+  have hres1 : (s + t) % V = a₁ := by
+    rw [hst, Nat.add_mod_right, Nat.mod_eq_of_lt ha1ltV]
+  have hcong : (e p g hgen x : ℕ) + t ≡ (d + s) + t [MOD V] := by
+    simpa [hs, hV] using Nat.ModEq.add_right t hmod
+  have hdt : (d + s) + t = a₂ + V := by
+    have hst' : s + t = a₁ + V := hst
+    have hd' : a₁ + d = a₂ := by omega
+    calc
+      (d + s) + t = d + (s + t) := by ring
+      _ = d + (a₁ + V) := by rw [hst']
+      _ = (a₁ + d) + V := by ring
+      _ = a₂ + V := by rw [hd']
+  rw [hdt] at hcong
+  have hres2 : ((e p g hgen x : ℕ) + t) % V = a₂ := by
+    have h1 : ((e p g hgen x : ℕ) + t) % V = (a₂ + V) % V := hcong
+    rw [Nat.add_mod_right, Nat.mod_eq_of_lt ha2ltV] at h1
+    exact h1
+  refine ⟨t, ?_, ?_⟩
+  · exact Finset.mem_image.mpr ⟨s, hey_mem, hres1⟩
+  · exact Finset.mem_image.mpr ⟨(e p g hgen x : ℕ), hex_mem, by simpa [hV] using hres2⟩
+
+lemma exists_prime_density_one (N : ℕ) (hN : 1 ≤ N) {ε : ℝ} (hε : 0 < ε) :
+    ∃ p : ℕ, Nat.Prime p ∧ 2 * N + 2 < p ∧
+      ((2 * N + 1 : ℕ) : ℝ) < ε * (p : ℝ) := by
+  set C : ℝ := max (((2 * N + 1 : ℕ) : ℝ) / ε) ((2 * N + 2 : ℕ) : ℝ) with hC
+  obtain ⟨m, hm⟩ := exists_nat_gt C
+  set n : ℕ := max m 2 + 1 with hn
+  have hn0 : n ≠ 0 := by omega
+  obtain ⟨p, hp, hnp, hp2⟩ := Nat.exists_prime_lt_and_le_two_mul n hn0
+  have hm_gt_lin : ((2 * N + 2 : ℕ) : ℝ) < (m : ℝ) :=
+    lt_of_le_of_lt (le_max_right _ _) hm
+  have hm_gt_eps : ((2 * N + 1 : ℕ) : ℝ) / ε < (m : ℝ) :=
+    lt_of_le_of_lt (le_max_left _ _) hm
+  have hpm : (m : ℝ) < (p : ℝ) := by
+    have : m < p := lt_of_le_of_lt (le_max_left m 2) (lt_trans (Nat.lt_succ_self (max m 2)) hnp)
+    exact_mod_cast this
+  have hp_lin : 2 * N + 2 < p := by
+    have hR : ((2 * N + 2 : ℕ) : ℝ) < (p : ℝ) := lt_trans hm_gt_lin hpm
+    exact_mod_cast hR
+  have hp_eps : ((2 * N + 1 : ℕ) : ℝ) < ε * (p : ℝ) := by
+    have hR : ((2 * N + 1 : ℕ) : ℝ) / ε < (p : ℝ) := lt_trans hm_gt_eps hpm
+    have h' := (div_lt_iff₀ hε).mp hR
+    nlinarith [h']
+  exact ⟨p, hp, hp_lin, hp_eps⟩
+
+/-- **Density one for Sidon prefixes of size ≤ 2.** For every `N ≥ 1`, every Sidon
+`A ⊆ [1,N]` with `|A| ≤ 2` and every `ε > 0`, there are `M > N` and `B ⊆ [N+1,M]`
+such that `A ∪ B` is Sidon and `(1−ε)√M ≤ |A ∪ B|`. -/
+theorem erdos_44_density_one_of_card_le_two
+    {N : ℕ} (hN : 1 ≤ N) {A : Finset ℕ} (hA : A ⊆ Finset.Icc 1 N)
+    (hAs : IsSidon (A : Set ℕ)) (hAcard : A.card ≤ 2) {ε : ℝ} (hε : 0 < ε) :
+    ∃ M : ℕ, N < M ∧ ∃ B : Finset ℕ, B ⊆ Finset.Icc (N + 1) M ∧
+      IsSidon ((A ∪ B : Finset ℕ) : Set ℕ) ∧
+      (1 - ε) * Real.sqrt (M : ℝ) ≤ (((A ∪ B).card : ℕ) : ℝ) := by
+  classical
+  obtain ⟨p, hp, hp_lin, hp_eps⟩ := exists_prime_density_one N hN hε
+  haveI : Fact p.Prime := ⟨hp⟩
+  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := (K p)ˣ)
+  set V : ℕ := p ^ 2 - 1 with hVdef
+  set M : ℕ := p ^ 2 - 2 with hM
+  set S0 : Finset ℕ := bcSet p g hg with hS0def
+  have hS0card : S0.card = p := by rw [hS0def]; exact bcSet_card p g hg
+  have hS0lt : ∀ a ∈ S0, a < V := by
+    intro a ha
+    rw [hVdef]
+    exact bcSet_lt p g hg a (by simpa [hS0def] using ha)
+  have hS0mod : ModSidon V S0 := by
+    rw [hVdef, hS0def]
+    exact bcSet_modSidon p g hg
+  have hp3 : 3 ≤ p := by have := hp.two_le; omega
+  have hp2ge2 : 2 ≤ p ^ 2 := by nlinarith
+  have hVpos : 0 < V := by rw [hVdef]; omega
+  have hNV : N < V := by
+    rw [hVdef]
+    have hpN : N + 2 < p := by omega
+    have hsq : p ≤ p ^ 2 := by nlinarith
+    omega
+  have hMgtN : N < M := by
+    rw [hM]
+    have hpN : N + 2 < p := by omega
+    have hsq : p + 2 ≤ p ^ 2 := by nlinarith
+    omega
+  -- construct a modular translate of the Bose–Chowla set containing A
+  obtain ⟨t, hAt⟩ : ∃ t : ℕ, ∀ a ∈ A,
+      a ∈ (bcSet p g hg).image (fun b => (b + t) % V) := by
+    by_cases h2 : A.card = 2
+    · obtain ⟨a₁, a₂, hne, rfl⟩ := Finset.card_eq_two.mp h2
+      have ha1 : a₁ ∈ Finset.Icc 1 N := hA (by simp)
+      have ha2 : a₂ ∈ Finset.Icc 1 N := hA (by simp)
+      have ha1le : a₁ ≤ N := (Finset.mem_Icc.mp ha1).2
+      have ha2le : a₂ ≤ N := (Finset.mem_Icc.mp ha2).2
+      have hpN : 2 * N + 2 < p := hp_lin
+      rcases lt_or_gt_of_ne hne with hlt | hgt
+      · obtain ⟨t, h1, h2'⟩ := shift_contains_pair p g hg ha1le ha2le hlt hpN
+        refine ⟨t, ?_⟩
+        intro a ha
+        have ha' : a = a₁ ∨ a = a₂ := by simpa using ha
+        rcases ha' with rfl | rfl
+        · exact h1
+        · exact h2'
+      · obtain ⟨t, h1, h2'⟩ := shift_contains_pair p g hg ha2le ha1le hgt hpN
+        refine ⟨t, ?_⟩
+        intro a ha
+        have ha' : a = a₁ ∨ a = a₂ := by simpa using ha
+        rcases ha' with rfl | rfl
+        · exact h2'
+        · exact h1
+    · -- |A| ≤ 1
+      have hle1 : A.card ≤ 1 := by omega
+      let a0 : ℕ := if h : A.Nonempty then h.choose else 1
+      have ha0_range : 1 ≤ a0 ∧ a0 ≤ N := by
+        by_cases hAne : A.Nonempty
+        · have hmem : a0 ∈ A := by
+            have h1 : a0 = hAne.choose := by simp [a0, hAne]
+            rw [h1]
+            exact hAne.choose_spec
+          exact Finset.mem_Icc.mp (hA hmem)
+        · have h1 : a0 = 1 := by simp [a0, hAne]
+          rw [h1]
+          exact ⟨le_rfl, hN⟩
+      have hA_unique : ∀ x ∈ A, x = a0 := by
+        intro x hx
+        by_cases hAne : A.Nonempty
+        · have hmem : a0 ∈ A := by
+            have h1 : a0 = hAne.choose := by simp [a0, hAne]
+            rw [h1]
+            exact hAne.choose_spec
+          exact (Finset.card_le_one.mp hle1) x hx a0 hmem
+        · exact absurd ⟨x, hx⟩ hAne
+      have ha0ltV : a0 < V := by omega
+      have hS0ne : S0.Nonempty := by
+        have : 0 < S0.card := by rw [hS0card]; exact hp.pos
+        exact Finset.card_pos.mp this
+      obtain ⟨s0, hs0⟩ := hS0ne
+      set t : ℕ := a0 + V - s0 with ht
+      have hs0ltV : s0 < V := hS0lt s0 hs0
+      refine ⟨t, ?_⟩
+      intro a ha
+      have haeq : a = a0 := hA_unique a ha
+      rw [haeq]
+      refine Finset.mem_image.mpr ⟨s0, hs0, ?_⟩
+      have ht' : s0 + t = a0 + V := by rw [ht]; omega
+      rw [ht', Nat.add_mod_right, Nat.mod_eq_of_lt ha0ltV]
+  set S : Finset ℕ := S0.image (fun a => (a + t) % V) with hS
+  have hSmod : ModSidon V S := by
+    rw [hS]
+    exact modSidon_shift (V := V) (t := t) (S := S0) hS0mod
+  have hSlt : ∀ a ∈ S, a < V := by
+    intro a ha
+    rw [hS] at ha
+    obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp ha
+    exact Nat.mod_lt _ hVpos
+  have hScard : S.card = p := by
+    rw [hS]
+    rw [card_shiftMod_of_lt hS0lt, hS0card]
+  have hAsubS : A ⊆ S := by
+    intro a ha
+    rw [hS]
+    exact hAt a ha
+  set D : Finset ℕ := S.filter (fun x => x ≤ N) with hD
+  set B : Finset ℕ := S.filter (fun x => N < x) with hB
+  have hDcard : D.card ≤ 2 * N + 1 := by
+    rw [hD]
+    exact card_filter_le_of_modSidon hSmod
+  have hDsubS : D ⊆ S := by rw [hD]; exact Finset.filter_subset _ _
+  have hBsubS : B ⊆ S := by rw [hB]; exact Finset.filter_subset _ _
+  have hpart : B.card + D.card = p := by
+    have hf := Finset.card_filter_add_card_filter_not (s := S) (p := fun x => N < x)
+    have hnot : S.filter (fun x => ¬ N < x) = D := by
+      rw [hD]
+      ext x
+      simp only [Finset.mem_filter]
+      constructor
+      · rintro ⟨hxS, hxN⟩
+        exact ⟨hxS, by omega⟩
+      · rintro ⟨hxS, hxN⟩
+        exact ⟨hxS, by omega⟩
+    rw [← hB, hnot, hScard] at hf
+    exact hf
+  have hABsubS : A ∪ B ⊆ S := by
+    intro x hx
+    rcases Finset.mem_union.mp hx with hxA | hxB
+    · exact hAsubS hxA
+    · exact hBsubS hxB
+  have hSidonS : IsSidon (S : Set ℕ) := modSidon_to_isSidon hSmod
+  have hSidonAB : IsSidon ((A ∪ B : Finset ℕ) : Set ℕ) := isSidon_mono hABsubS hSidonS
+  have hdisj : Disjoint A B := by
+    rw [Finset.disjoint_left]
+    intro x hxA hxB
+    have hxAle : x ≤ N := (Finset.mem_Icc.mp (hA hxA)).2
+    have hxB' : x ∈ S.filter (fun x => N < x) := by simpa [hB] using hxB
+    have hxBgt : N < x := (Finset.mem_filter.mp hxB').2
+    omega
+  have hBcard_ge : p - (2 * N + 1) ≤ B.card := by omega
+  have hunion_ge : p - (2 * N + 1) ≤ (A ∪ B).card := by
+    have hc : (A ∪ B).card = A.card + B.card := Finset.card_union_of_disjoint hdisj
+    omega
+  have hBrange : B ⊆ Finset.Icc (N + 1) M := by
+    intro b hb
+    have hbS : b ∈ S := hBsubS hb
+    have hb' : b ∈ S.filter (fun x => N < x) := by simpa [hB] using hb
+    have hbgt : N < b := (Finset.mem_filter.mp hb').2
+    have hblt : b < V := hSlt b hbS
+    rw [Finset.mem_Icc]
+    constructor
+    · omega
+    · rw [hM]
+      rw [hVdef] at hblt
+      omega
+  have hsqrt_le : Real.sqrt (M : ℝ) ≤ (p : ℝ) := by
+    have hMle : (M : ℝ) ≤ (p : ℝ) ^ 2 := by
+      rw [hM]
+      rw [Nat.cast_sub hp2ge2]
+      push_cast
+      nlinarith
+    rw [Real.sqrt_le_iff]
+    constructor
+    · positivity
+    · nlinarith [hMle]
+  have hKnonneg : (0 : ℝ) ≤ (p : ℝ) - ((2 * N + 1 : ℕ) : ℝ) := by
+    have hle : (2 * N + 1 : ℕ) ≤ p := by omega
+    have hcast : ((2 * N + 1 : ℕ) : ℝ) ≤ (p : ℝ) := by exact_mod_cast hle
+    linarith
+  have hmain : (1 - ε) * Real.sqrt (M : ℝ) ≤ (p : ℝ) - ((2 * N + 1 : ℕ) : ℝ) := by
+    by_cases hε1 : ε ≤ 1
+    · have hnonneg : 0 ≤ 1 - ε := by linarith
+      have h1 : (1 - ε) * Real.sqrt (M : ℝ) ≤ (1 - ε) * (p : ℝ) :=
+        mul_le_mul_of_nonneg_left hsqrt_le hnonneg
+      have h2 : (1 - ε) * (p : ℝ) ≤ (p : ℝ) - ((2 * N + 1 : ℕ) : ℝ) := by linarith
+      exact h1.trans h2
+    · have hneg : 1 - ε < 0 := by linarith
+      have hlt0 : (1 - ε) * Real.sqrt (M : ℝ) ≤ 0 :=
+        mul_nonpos_of_nonpos_of_nonneg hneg.le (Real.sqrt_nonneg _)
+      exact hlt0.trans hKnonneg
+  have hunion_real : (p : ℝ) - ((2 * N + 1 : ℕ) : ℝ) ≤ (((A ∪ B).card : ℕ) : ℝ) := by
+    have h1 : ((p - (2 * N + 1) : ℕ) : ℝ) ≤ (((A ∪ B).card : ℕ) : ℝ) := by
+      exact_mod_cast hunion_ge
+    have hle : (2 * N + 1 : ℕ) ≤ p := by omega
+    have h2 : ((p - (2 * N + 1) : ℕ) : ℝ) = (p : ℝ) - ((2 * N + 1 : ℕ) : ℝ) := by
+      rw [Nat.cast_sub hle]
+    linarith
+  refine ⟨M, hMgtN, B, hBrange, hSidonAB, ?_⟩
+  exact hmain.trans hunion_real
+
+end DensityOneSmall
+
+end Erdos44Quantitative

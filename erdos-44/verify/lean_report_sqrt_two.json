@@ -1,0 +1,12 @@
+{
+  "verdict": "accepted",
+  "reason": "ok",
+  "theorem": "Erdos44Quantitative.erdos_44_one_div_sqrt_two",
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "error_lines": [],
+  "log_tail": "/root/lts-lean/formal-conjectures/.mathmining_check/Check_1459581.lean:1048:2: warning: Try this: \n  letI\u0335\n\nThe goal is a proposition, so `let` is preferred over `letI`.\nThe difference between `let` and `letI` is that `letI` inlines the value.\nBut this is not relevant for proofs because of proof irrelevance.\n\nNote: This linter can be disabled with `set_option linter.style.haveILetI false`\n/root/lts-lean/formal-conjectures/.mathmining_check/Check_1459581.lean:1170:40: warning: Variable name `hN` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _hN\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\n/root/lts-lean/formal-conjectures/.mathmining_check/Check_1459581.lean:1205:2: warning: Try this: \n  haveI\u0335\n\nThe goal is a proposition, so `have` is preferred over `haveI`.\nThe difference between `have` and `haveI` is that `haveI` inlines the value.\nBut this is not relevant for proofs because of proof irrelevance.\n\nNote: This linter can be disabled with `set_option linter.style.haveILetI false`\n'Erdos44Quantitative.erdos_44_one_div_sqrt_two' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
+}

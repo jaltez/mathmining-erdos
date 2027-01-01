@@ -30,6 +30,54 @@ Finite-to-all-n transition is uniform, not per-instance: Bertrand (`Nat.exists_p
 No FATAL or MAJOR objections. The result is a genuine, kernel-verified, strictly weaker partial statement, honestly labeled PARTIAL.
 
 ```text
+> (Round 1, superseded below) OPEN_OBJECTIONS: 0
+> (Round 1, superseded below) VERDICT: PASS
+```
+
+---
+
+# ROUND 2 (2027-01-01 density-one update for |A| ≤ 2)
+
+Reviewer seat: DeepSeek Flash (`omp`, blind, cold context, `--no-context-files --no-rules --no-skills`, read+bash tools, thinking medium). Scope: current artifacts only; old Round 1 report above predates the density-one update.
+
+# Blind Adversarial Referee Report — Erdős Problem #44 (PARTIAL claim, density-one for |A| ≤ 2)
+
+## 1. Statement Fidelity & Loophole Check
+
+- Upstream `Erdos44.erdos_44` (read in full at `/root/lts-lean/formal-conjectures/.../44.lean`): quantifier shape `∀ N≥1, ∀ A⊆Icc 1 N, IsSidon A, ∀ ε>0, ∃ M>N, ∃ B⊆Icc (N+1) M, IsSidon (A∪B) ∧ (1−ε)√M ≤ (A∪B).card`. Both audited theorems replicate this shape verbatim (implicit vs. explicit binders, `Real.sqrt (M:ℝ)` vs `Real.sqrt M` — same term). **Exact-type match confirmed for theorem (1); theorem (2) is theorem (1)'s statement with the honest extra hypothesis `A.card ≤ 2`** — a genuine restriction, no weakening of the conclusion.
+- `IsSidon` (upstream `Combinatorics/Basic.lean:68-69`) is the standard B₂ definition including doubles; identical usage in both theorems. No exotic definition.
+- Loophole hunt: ε > 1 makes `(1−ε)√M ≤ card` trivially true — but this is inherited verbatim from the upstream statement, not introduced. No `n=0` degeneracy (N ≥ 1 is a hypothesis, used in `exists_prime_density_one`). The |A| ≤ 2 restriction is non-vacuous content (covers ∅, singleton, pairs) and is explicitly flagged as known mathematics.
+- **No loopholes found.**
+
+## 2. Mathematical Correctness of the Density-One Proof (lines 799–1395, read in full)
+
+- **`ModSidon` / `bcSet_modSidon`**: modular congruence of exponents transfers to equal `g`-powers, then the same four-point argument (`e_sum_pow_eq`, which correctly uses that `g` is not a scalar via `gen_not_mem_range`) gives the unordered-pair conclusion. Sound.
+- **`bcSet_diff_cover`**: for `0 < d < p+1`, `(p+1) ∤ d` (since `d < p+1`, `d > 0`), so `g^d` is not scalar (`pow_not_mem_range_of_not_dvd`: `g^d·(g^d)^{p−1}=1` ⇒ `p²−1 | d(p−1)` ⇒ `(p+1) | d`, contradiction). The map `(x,y) ↦ x − g^d·y` from `(ZMod p)²` (card p²) to `K p` (card p²) is injective (non-scalar slope argument, correct), hence surjective; solving for `x − g^d y = g(g^d − 1)` gives `phi x = g^d·phi y`, i.e. `e(x) ≡ d + e(y) (mod p²−1)`. Sound.
+- **`shift_contains_pair`**: with `d = a₂ − a₁ ≤ N` and `2N+2 < p`, indeed `0 < d < p+1`; `t = a₁ + V − s` with `s = e(y) < V` puts `a₁` and `a₂` in the shifted image. All index shifts verified (`(d+s)+t = a₂+V` checks out).
+- **`card_filter_le_of_modSidon`**: distinct ordered pairs in `D.offDiag` have distinct integer differences (a − b = c − d ⇒ a + d ≡ c + b mod V ⇒ ModSidon ⇒ a=c ∧ d=b, the second disjunct contradicts a≠b in offDiag), mapping injectively into `[−N, N]` of size 2N+1 ⇒ |D| ≤ 2N+1 (via the offDiag cardinality + contradiction argument; the odd-looking `hbig` is a legitimate contradiction derivation inside `by_contra`). Sound.
+- **Final chain**: `A ⊆ S` (translate), `B = S.filter (N < ·)`, `A∪B ⊆ S` Sidon by `isSidon_mono`, disjointness from `x ≤ N < y`, |A∪B| ≥ p − (2N+1); √M ≤ p since M = p²−2; ε ≤ 1 case: (1−ε)√M ≤ (1−ε)p ≤ p − (2N+1) using εp > 2N+1 from `exists_prime_density_one` (Bertrand, correctly applied); ε > 1 case trivially nonpositive LHS. All steps checked by hand. **No "clearly"/"similarly" gaps, case splits complete (∅/singleton/pair, ε≤1/ε>1).**
+
+### Independent recomputation (my own from-scratch Python, exact arithmetic)
+Fresh GF(p)[x]/(x²−d) Bose–Chowla at p = 211 (generator (1,5), |S| = 211, all 211·212/2 = 22366 unordered pair sums distinct ⇒ Sidon), modular translate for pairs {1,4}, {1,9}, {3,7}, {10,3}, N = 10: shift contains both elements, |low| = 2 ≤ 2N+1, B ⊆ [11, 44519], |A∪B| = 211, and exact check `(1−ε)²M = 189.90² ≈ 36061 ≤ 211²` — **all pass**, agreeing with `verify/check.py`'s witness (p = 211, N = 10).
+
+## 3. Mechanical Verification (all executed during this audit)
+
+- `tools/check_lean.sh --file ... --theorem Erdos44Quantitative.erdos_44_density_one_of_card_le_two --json /tmp/omp_lean_report2.json --timeout 600` → **`verdict: accepted`, axioms exactly `[propext, Classical.choice, Quot.sound]`, `error_lines: []`** (fresh run, not just the stored report). Only linter *warnings* (letI style, unused `hN` in the 1/√2 theorem) — cosmetic.
+- Static grep of `lean/Erdos44.lean`: **zero `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by`, `extern`, `set_option`**. The `sorry`s found are only in `lean/UPSTREAM_44.lean`, the verbatim copy of the open upstream conjecture — expected and correctly labeled.
+- `python3 verify/check.py --self-test && python3 verify/check.py --verify` → **`verdict: accepted`**, all 7 positive controls and all 7 negative controls pass, including the new `density_one_budget_rejected`. Checker audit: stdlib-only, exact `Fraction` squaring for both density decisions, **no floats, no imports from `experiments/`, no reuse of search logic** (independent F_p[x]/(x²−d) BC implementation), and it cross-checks the Lean source text for the expected declarations. No circularity.
+
+## 4. Honesty / Positioning
+
+- `manifest.json` `claim: "partial"`; SUBMISSION.md, LITERATURE.md all say PARTIAL; explicit "no novelty for the statement, no priority claim, |A|≤2 mathematics is known (EPD write-up), what's new is the Lean kernel verification". The stronger claim (arbitrary A) is explicitly left open. Disclosure of AI authorship and blind-review setup is detailed and does not overstate. References include concrete verifiable identifiers; the unverifiable-by-me items (EPD submission x3657u, live site statuses) are described as live checks with dates and are positioned as prior art *against* the claim, not support for a solution — no phantom citations load-bearing for the result.
+
+## Objections
+
+- **OBJ-1 (MINOR):** The |A| ≤ 2 result is known mathematics; the contribution is formalization only. Disclosed explicitly, so not an integrity issue, but caps the significance.
+- **OBJ-2 (MINOR):** In `card_filter_le_of_modSidon`, the proof of `hsub` leaves a dead `ring_nf` alternative comment and derives the contradiction through a roundabout `hbig`; style only, kernel-verified.
+- **OBJ-3 (MINOR):** Linter warnings (`letI` suggestion, unused `hN` binder in `erdos_44_one_div_sqrt_two`) remain in the source; no effect on correctness.
+- **OBJ-4 (MINOR):** The ε > 1 degenerate branch of the conclusion is trivially true; inherited from the upstream statement, not a loophole introduced by this bundle, but worth noting that the theorem is only meaningful for ε < 1.
+
+No FATAL or MAJOR objections. Statement fidelity, all load-bearing inequalities, the prime/shift construction, the cardinality bound, and the final analytic step were independently verified; mechanical verification reproduced fresh with clean axioms.
+
 OPEN_OBJECTIONS: 0
 VERDICT: PASS
-```

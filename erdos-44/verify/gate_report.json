@@ -1,9 +1,9 @@
 {
-  "checked_at": "2027-01-01T17:23:13.588156+00:00",
+  "checked_at": "2027-01-01T19:27:27.465104+00:00",
   "problem_dir": "/mnt/w/pods/mathmining/problems/erdos-44",
   "problem": 44,
   "claim": "partial",
-  "bundle_sha256": "3b40a3306d59b4bb003b84a51f23babc16900f6ad022913b8b5c9ec7d9d0b108",
+  "bundle_sha256": "ad893a06e78f94094dcf715623ce586d58857ce5986f1054251383008cdca10e",
   "verdict": "PASS",
   "checks": {
     "circuit_breaker": {
@@ -24,7 +24,7 @@
     },
     "ai_disclosure": {
       "ok": true,
-      "detail": "381 chars"
+      "detail": "360 chars"
     },
     "literature_gate": {
       "ok": true,
@@ -32,11 +32,11 @@
     },
     "submission_md": {
       "ok": true,
-      "detail": "12680 chars, clean"
+      "detail": "16977 chars, clean"
     },
     "mechanical_lean": {
       "ok": true,
-      "detail": "check_lean.sh accepted Erdos44Quantitative.erdos_44_one_div_sqrt_two"
+      "detail": "check_lean.sh accepted Erdos44Quantitative.erdos_44_density_one_of_card_le_two"
     },
     "mechanical_computational": {
       "ok": true,

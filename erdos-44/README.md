@@ -1,4 +1,4 @@
-# A Lean 4 Kernel-Verified Partial Result for Erdős Problem #44: Extending a Sidon Set to Density `1/√2`
+# Lean 4 Kernel-Verified Partial Results for Erdős Problem #44: Density `1/√2` for All Prefixes and Density One for Prefixes of Size ≤ 2
 
 ## Exact Statement Worked On
 We work against the exact formalization in `google-deepmind/formal-conjectures`,
@@ -56,7 +56,61 @@ theorem Erdos44Quantitative.erdos_44_one_div_sqrt_two
   - `Erdos44Quantitative.sqrt_quad_le`: the elementary inequality
     $\sqrt{x^2+c} \le x + c/(2x)$ for $x>0$, $c\ge0$.
 
-## Proof Overview (`lean/Erdos44.lean`, 799 lines)
+## Update (2027-01-01): Density One for Prefixes of Size ≤ 2
+The Lean development now proves a second, strictly stronger partial theorem in the same file
+(`lean/Erdos44.lean`, 1395 lines, namespace `Erdos44Quantitative`):
+
+```lean
+theorem Erdos44Quantitative.erdos_44_density_one_of_card_le_two
+    {N : ℕ} (hN : 1 ≤ N) {A : Finset ℕ} (hA : A ⊆ Finset.Icc 1 N)
+    (hAs : IsSidon (A : Set ℕ)) (hAcard : A.card ≤ 2) {ε : ℝ} (hε : 0 < ε) :
+    ∃ M : ℕ, N < M ∧ ∃ B : Finset ℕ, B ⊆ Finset.Icc (N + 1) M ∧
+      IsSidon ((A ∪ B : Finset ℕ) : Set ℕ) ∧
+      (1 - ε) * Real.sqrt (M : ℝ) ≤ (((A ∪ B).card : ℕ) : ℝ)
+```
+
+**Statement fidelity and positioning.** This is the optimal coefficient `1 − ε` for the special
+case `|A| ≤ 2`, i.e. the case of the empty set, a singleton, or a two-point prefix. The
+mathematics is known (the EPD #44 write-up records density one for `|A| ≤ 2`; the case
+`|A| = 1` follows from modular Sidon translates, and `|A| = 2` additionally uses the difference
+coverage of the Bose–Chowla set), and this note makes no novelty claim for the statement.
+What is new is the **Lean 4 kernel verification** of this case, extending the previously
+formalized `1/√2` theorem. The general problem #44 (arbitrary prefix size, coefficient one)
+remains open; `|A| = 3` (Sawin) and `|A| ≥ 4` are not claimed.
+
+**Proof idea (all in `lean/Erdos44.lean`, Section `DensityOneSmall`).**
+1. *Modular Bose–Chowla.* If `A` is the `bcSet` for a prime `p`, then `A` is Sidon modulo
+   `V = p² − 1` (`ModSidon V A`, `bcSet_modSidon`): an equality of exponents modulo `V`
+   reduces to an equality of `g`-powers and is handled by the same four-point argument.
+2. *Difference coverage.* For `0 < d < p + 1`, the residue `d` is a difference of two
+   `bcSet` exponents modulo `V` (`bcSet_diff_cover`). Indeed, `g^d` is not scalar
+   (`pow_not_mem_range_of_not_dvd`: a scalar `g^d` would force `(p+1) | d`), and the map
+   `(x,y) ↦ x − g^d y` from `(ZMod p)²` to `K p` is injective between `p²`-element sets,
+   hence surjective; solving `x − g^d y = g(g^d − 1)` gives `phi x = g^d · phi y`.
+3. *Translate and trim.* Choose a shift `t` modulo `V` so that the shifted Bose–Chowla set
+   `S = {(s+t) mod V : s ∈ bcSet}` contains `A` (for `|A| = 2` use the covered difference
+   `a₂ − a₁`, `shift_contains_pair`). Keep `B = S.filter (N < ·)`; then `A ∪ B ⊆ S` is Sidon
+   as integers, `B ⊆ [N+1, M]` with `M = p² − 2`, and at most `2N+1` elements of `S` lie in
+   `[0,N]` (distinct positive differences of such elements are distinct integers in `[1,N]`,
+   `card_filter_le_of_modSidon`). Hence `|A ∪ B| ≥ p − (2N+1)`.
+4. *Choice of prime and conclusion.* Choose a prime `p` with `2N+2 < p` and `2N+1 < ε p`
+   (Bertrand). Since `√M ≤ p`,
+   `(1−ε)√M ≤ (1−ε)p ≤ p − (2N+1) ≤ |A ∪ B|` for `ε ≤ 1` (and trivially for `ε > 1`).
+
+**Mechanical verification of the update.**
+- `tools/check_lean.sh --file problems/erdos-44/lean/Erdos44.lean --theorem
+  Erdos44Quantitative.erdos_44_density_one_of_card_le_two` → **accepted**, axioms
+  `[propext, Classical.choice, Quot.sound]`, zero errors
+  (`verify/lean_report_density_one.json`; `verify/lean_report.json` is the gate report for the
+  manifest headline).
+- The original theorem `erdos_44_one_div_sqrt_two` remains in the same file and still compiles
+  under the same check (zero `sorry`, zero `native_decide`).
+- `verify/check.py` now also independently reconstructs the modular translate construction for
+  concrete witnesses (`A = {1,4}, p = 211, N = 10, ε = 1/10`; `A = {1,9}`; singleton; empty),
+  verifies Sidon/range/cardinality and checks `(1−ε)√M ≤ |A∪B|` by exact rational squaring;
+  the new negative control `density_one_budget_rejected` fires (`verify/report.json`).
+
+## Proof Overview for the `1/√2` Theorem (`lean/Erdos44.lean`, original section)
 
 **1. Bose–Chowla Sidon block (`exists_sidon_finset`).**
 Let $p$ be prime and $K = \mathrm{GF}(p^2)$ (Mathlib `GaloisField p 2`), whose unit group
@@ -116,9 +170,11 @@ All inequalities are formalized in Lean with `nlinarith`/`linarith` and exact ca
   ($p=257$), $0.7037$ ($p=1009$) $\to 1/\sqrt2=0.7071$; with Erdős–Turán blocks the density
   tends to $1/2$, as predicted. All tested extensions were Sidon.
 - **Mechanical Lean oracle:** `tools/check_lean.sh --file problems/erdos-44/lean/Erdos44.lean
-  --theorem Erdos44Quantitative.erdos_44_one_div_sqrt_two` → `verdict: accepted`,
+  --theorem Erdos44Quantitative.erdos_44_density_one_of_card_le_two` → `verdict: accepted`,
   `axioms: [propext, Classical.choice, Quot.sound]`, `error_lines: []`
-  (`verify/lean_report.json`). Static lint: no `sorry`, `admit`, `native_decide`,
+  (`verify/lean_report.json` and `verify/lean_report_density_one.json`); the previous theorem
+  `erdos_44_one_div_sqrt_two` in the same file also passes the same audit
+  (`verify/lean_report_sqrt_two.json`). Static lint: no `sorry`, `admit`, `native_decide`,
   `implemented_by`, `extern`, custom `axiom`, `unsafe`, or debug options.
 - **Independent Python checker** (`verify/check.py`, standard library only, exact
   integer/Fraction arithmetic, written from scratch, imports nothing from `experiments/`):
@@ -133,9 +189,13 @@ All inequalities are formalized in Lean with `nlinarith`/`linarith` and exact ca
     $\varepsilon=1/10$, $p=83$ (which satisfies the Lean hypothesis $p>8N^2/\varepsilon$):
     $M=13779$, $|A\cup B|=84$, proof bound $K=79$; and for the $N=13$ prefix at $p=101$ with
     $\varepsilon=1/8$; and for the proof chain $N=13$, $\varepsilon=1/2$, $p=3001>2704$.
+    For the density-one update: modular-translate witnesses for $A=\{1,4\}$ and $\{1,9\}$
+    ($p=211$, $N=10$, $\varepsilon=1/10$), singleton $\{7\}$ and empty $A$ ($p=83$), with
+    exact verification of $A\cup B$ Sidon, range, and $(1-\varepsilon)\sqrt M\le|A\cup B|$.
   - *Negative controls (all rejected):* corrupted Bose–Chowla set with a duplicate entry;
     non-Sidon prefix $\{1,2,3\}$; undeleted translated block $B_0$ (not Sidon); too-small
-    shift $t=N+1$; insufficient density budget; composite modulus passed to Bose–Chowla.
+    shift $t=N+1$; insufficient density budget (including a density-one budget one short of
+    the threshold); composite modulus passed to Bose–Chowla.
   - *Independent recomputation:* separate GF($p^2$) implementation, brute-force Sidon
     enumeration, and exact `Fraction` squaring for the final density inequality (no
     floating point in any decision).

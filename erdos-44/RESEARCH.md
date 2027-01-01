@@ -92,7 +92,7 @@ $(1/\sqrt2-\varepsilon)\sqrt M \le |A\cup B|$. (Optional corollary: same with
 
 ## 4. Gate 4 — formal verification record (2027-01-01)
 
-- **Lean 4 file:** `lean/Erdos44.lean` (799 lines, namespace `Erdos44Quantitative`,
+- **Lean 4 file:** `lean/Erdos44.lean` (1395 lines, namespace `Erdos44Quantitative`,
   `IsSidon` imported from upstream `FormalConjecturesForMathlib.Combinatorics.Basic`).
 - **Theorem proved:** `Erdos44Quantitative.erdos_44_one_div_sqrt_two` (exact target above,
   coefficient `1 / Real.sqrt 2`). Supporting: `exists_sidon_finset` (Bose–Chowla),
@@ -106,3 +106,25 @@ $(1/\sqrt2-\varepsilon)\sqrt M \le |A\cup B|$. (Optional corollary: same with
 - **Actual Lean constants:** `t = L + 3 * N + 2`, `M = 2 * L + 3 * N + 2` with `L = p^2 - 2`,
   deletion budget `4 * A.card ^ 2`, prime choice `p > 8*N^2/ε` via
   `Nat.exists_prime_lt_and_le_two_mul`.
+
+
+## 5. Update 2027-01-01 — density one for prefixes of size ≤ 2 (Lean-verified)
+
+- New theorem: `Erdos44Quantitative.erdos_44_density_one_of_card_le_two`
+  (`lean/Erdos44.lean`, section `DensityOneSmall`, lines ~840–1395).
+- Ingredients formalized:
+  * `ModSidon V S`: pair sums distinct modulo `V`; `modSidon_to_isSidon` transfers to
+    integer Sidon sets.
+  * `bcSet_modSidon`: the Bose–Chowla set is Sidon mod `p²−1`.
+  * `bcSet_diff_cover`: when `0 < d < p+1`, `d` occurs as a difference of two `bcSet`
+    elements mod `p²−1` (via `pow_not_mem_range_of_not_dvd` + injective/surjective map
+    `(x,y) ↦ x − g^d y` on the `p²`-element set `(ZMod p)²`).
+  * `modSidon_shift`, `shiftMod_inj`, `card_shiftMod_of_lt`: translating a modular Sidon
+    set preserves it and its cardinality.
+  * `card_filter_le_of_modSidon`: at most `2N+1` elements of a modular Sidon set lie in
+    `[0,N]` (inject distinct ordered differences into `[-N,N]`).
+  * `shift_contains_pair`: alignment of a two-point prefix using a covered difference.
+  * `exists_prime_density_one`: Bertrand prime `p > max((2N+1)/ε, 2N+2)`.
+- Status: Lean 4 kernel accepted (`verify/lean_report_density_one.json`), axioms
+  `[propext, Classical.choice, Quot.sound]`; checker extended and accepted
+  (`verify/report.json`). The general `|A|` case remains open.

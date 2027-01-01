@@ -83,3 +83,18 @@ theorem erdos_44 : ∀ᵉ (N ≥ (1 : ℕ)) (A ⊆ Finset.Icc 1 N), IsSidon (A :
   found; no collision with the partial claim (known partials are stronger only for fixed
   prefixes, e.g. Javi Lopez `x3657u` 2026-12-25; the folklore `1/√2` baseline is not a
   solution of #44).
+
+
+---
+
+## 5. Update 2027-01-01 (density one for `|A| ≤ 2`)
+
+- The Lean file now also proves `erdos_44_density_one_of_card_le_two`: for every `N ≥ 1`,
+  Sidon `A ⊆ [1,N]` with `|A| ≤ 2` and `ε > 0`, there are `M > N` and `B ⊆ [N+1,M]` with
+  `A ∪ B` Sidon and `(1−ε)√M ≤ |A ∪ B|`.
+- **Positioning (prior art):** the statement is known in the literature and is recorded in
+  the live EPD #44 write-up (full density one is known for `|A| ≤ 2`; the general `|A|`
+  problem remains open; fixed-prefix gains `> 1/√2` are Javi Lopez's 2026-12-25 PARTIAL).
+  This update contributes the Lean 4 kernel verification, not new mathematics.
+- **Live status check (2027-01-01):** `erdosproblemaday.com/problem/44` still OPEN (2 attempts,
+  no verified solution); no competing Lean formalization of the `|A| ≤ 2` case found.

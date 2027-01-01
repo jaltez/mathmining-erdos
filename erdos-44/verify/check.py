@@ -266,6 +266,59 @@ def density_ineq_exact(M: int, K: int, eps: Fraction) -> tuple[bool, str]:
     return ok, f"8 eps^2 M^2 >= RHS^2 : {ok}"
 
 
+def density_one_ineq_exact(M: int, K: int, eps: Fraction) -> tuple[bool, str]:
+    """Decide (1 - ε)√M ≤ K exactly, for K ≥ 0, by rational squaring.
+    If 1 - ε ≤ 0 the left side is ≤ 0 and the inequality holds; otherwise
+    square both sides: (1 - ε)^2 M ≤ K^2.
+    """
+    eps = Fraction(eps)
+    if K < 0 or M < 0:
+        return False, "negative parameter"
+    if eps >= 1:
+        return True, "1 - eps <= 0"
+    lhs = (1 - eps) ** 2 * M
+    rhs = K * K
+    return lhs <= rhs, f"(1-eps)^2 M <= K^2 : {lhs <= rhs}"
+
+
+def shifted_density_one_witness(A, N: int, p: int):
+    """Reconstruct the modular-translate construction for |A| <= 2."""
+    assert is_prime(p) and 2 * N + 2 < p
+    V = p * p - 1
+    S0 = sorted(bose_chowla(p))
+    A = sorted(set(A))
+    assert len(A) <= 2 and all(1 <= a <= N for a in A)
+    if len(A) == 2:
+        a1, a2 = A
+        d = a2 - a1
+        assert d % (p + 1) != 0
+        pos = {None: None}
+        diff_map = {}
+        for u in S0:
+            for v in S0:
+                if u != v:
+                    diff_map[(u - v) % V] = (u, v)
+        assert d in diff_map, "difference not covered"
+        u, v = diff_map[d]
+        t = (a1 - v) % V
+        assert (v + t) % V == a1 and (u + t) % V == a2
+    else:
+        a0 = A[0] if A else 1
+        s0 = S0[0]
+        t = (a0 - s0) % V
+    Sshift = sorted({(s + t) % V for s in S0})
+    assert len(Sshift) == p
+    assert all(a in Sshift for a in A)
+    B = [x for x in Sshift if x > N]
+    M = p * p - 2
+    return {
+        "A": A, "N": N, "p": p, "V": V, "t": t,
+        "Sshift": Sshift, "B": B, "M": M,
+        "size_union": len(set(A) | set(B)),
+        "leading_dropped": len([x for x in Sshift if x <= N]),
+    }
+
+
 # ---------------------------------------------------------------------------
 # Self-test: positive and negative controls
 # ---------------------------------------------------------------------------
@@ -282,6 +335,10 @@ def run_self_test() -> tuple[bool, dict]:
     # (eps = 1/8; for this small prefix the Lean proof would choose a larger prime).
     ok_d, why_d = density_ineq_exact(ext["M"], ext["size_union"], Fraction(1, 8))
     pos_density = ok_d
+    # Positive control 4: modular-translate density-one construction for |A| = 2.
+    wd = shifted_density_one_witness([1, 4], 10, 211)
+    ok_d1, why_d1 = density_one_ineq_exact(wd["M"], wd["size_union"], Fraction(1, 10))
+    pos_density_one = ok_d1 and len(wd["A"]) == 2 and wd["size_union"] >= 211 - 21
 
     # Negative control 1: corrupt a Bose–Chowla set (duplicate entry) -> rejected.
     S = bose_chowla(7)
@@ -319,8 +376,16 @@ def run_self_test() -> tuple[bool, dict]:
     except ValueError:
         bc_composite_rejected = True
     neg["composite_bose_chowla_rejected"] = bc_composite_rejected
+    # Negative control 7: density-one budget one short of the threshold is rejected.
+    ok_bad_d1, _ = density_one_ineq_exact(211 * 211 - 2, 189, Fraction(1, 10))
+    neg["density_one_budget_rejected"] = not ok_bad_d1
+    # Negative control 8: multiples of p+1 are missing from the bcSet difference set.
+    S31 = bose_chowla(31)
+    V31 = 31 * 31 - 1
+    diffs31 = {(u - v) % V31 for u in S31 for v in S31 if u != v}
+    neg["missing_difference_cover_rejected"] = (32 not in diffs31) and (3 in diffs31)
 
-    positive_ok = bool(pos_bc) and ext["ok"] and pos_density
+    positive_ok = (bool(pos_bc) and ext["ok"] and pos_density and pos_density_one)
     negative_ok = all(neg.values())
     info = {
         "positive_controls": {
@@ -329,6 +394,9 @@ def run_self_test() -> tuple[bool, dict]:
                           ("ok", "N", "L", "t", "M", "size_A", "size_S", "size_B",
                            "size_union", "deleted")},
             "density_ineq": {"holds": pos_density, "why": why_d},
+            "density_one_witness": {
+                "p": 211, "N": 10, "M": wd["M"], "size_union": wd["size_union"],
+                "holds": ok_d1, "why": why_d1},
         },
         "negative_controls": neg,
         "positive_control_passed": positive_ok,
@@ -348,11 +416,20 @@ def audit_lean_source() -> dict:
         "sorry": bool(re.search(r"\bsorry\b", stripped)),
         "admit": bool(re.search(r"\badmit\b", stripped)),
         "native_decide": bool(re.search(r"\bnative_decide\b", stripped)),
+        "implemented_by": bool(re.search(r"\bimplemented_by\b", stripped)),
+        "extern": bool(re.search(r"\bextern\b", stripped)),
         "axiom": bool(re.search(r"^\s*axiom\b", stripped, flags=re.M)),
         "unsafe": bool(re.search(r"\bunsafe\b", stripped)),
+        "debug_option": bool(re.search(r"\bset_option\s+debug\.", stripped)),
+        "opaque": bool(re.search(r"^\s*opaque\b", stripped, flags=re.M)),
     }
     facts = {
         "main_theorem": "theorem erdos_44_one_div_sqrt_two" in src,
+        "density_one_theorem":
+            "theorem erdos_44_density_one_of_card_le_two" in src,
+        "modular_sidon": "def ModSidon" in src and "lemma bcSet_modSidon" in src,
+        "difference_cover": "lemma bcSet_diff_cover" in src,
+        "shift_pair": "lemma shift_contains_pair" in src,
         "namespace": "namespace Erdos44Quantitative" in src,
         "bose_chowla_theorem": "theorem exists_sidon_finset" in src,
         "separated_lemma": "theorem extend_separated" in src,
@@ -454,6 +531,32 @@ def run_verify() -> tuple[bool, dict]:
         "N": N_chain, "p": p_chain, "eps": "1/2", "M": M_chain, "K": K_chain,
         "p_gt_8N2_over_eps": True, "holds": ok_chain, "why": why_chain,
     }
+
+    # Independent recomputation 4b: density-one modular translate construction
+    # for prefixes of size <= 2 (concrete witnesses, exact Fraction inequality).
+    d1_checks = {}
+    for name, A_chk, p_chk in (
+        ("pair_1_4_p211", [1, 4], 211),
+        ("pair_1_9_p211", [1, 9], 211),
+        ("singleton_7_p83", [7], 83),
+        ("empty_p83", [], 83),
+    ):
+        w = shifted_density_one_witness(A_chk, 10, p_chk)
+        # verify the shifted set is Sidon as integers and A ∪ B is posted inside it
+        assert is_sidon(w["Sshift"])
+        assert all(1 <= x <= w["M"] for x in w["B"])
+        assert all(x > 10 for x in w["B"])
+        union = sorted(set(w["A"]) | set(w["B"]))
+        assert is_sidon(union)
+        assert len(union) >= p_chk - 21
+        ok, why = density_one_ineq_exact(w["M"], len(union), Fraction(1, 10))
+        assert ok, (name, why)
+        d1_checks[name] = {
+            "A": A_chk, "p": p_chk, "M": w["M"], "B_size": len(w["B"]),
+            "union_size": len(union), "dropped_le_N": w["leading_dropped"],
+            "ineq_1_minus_1_over_10_holds": ok, "why": why,
+        }
+    checks["density_one_small_prefix_witnesses"] = d1_checks
 
     # Independent recomputation 5: asymptotic sanity of the bound.
     ratios = []
