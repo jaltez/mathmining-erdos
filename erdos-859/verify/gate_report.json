@@ -1,0 +1,55 @@
+{
+  "checked_at": "2027-01-02T13:19:44.548239+00:00",
+  "problem_dir": "/mnt/w/pods/mathmining/problems/erdos-859",
+  "problem": 859,
+  "claim": "solved",
+  "bundle_sha256": "83cf25b71e4ad7b7f69f8580d3543243a9542d4bdfc90b77642b21ecf9746236",
+  "verdict": "PASS",
+  "checks": {
+    "circuit_breaker": {
+      "ok": true,
+      "detail": "clear"
+    },
+    "manifest_problem": {
+      "ok": true,
+      "detail": "Erdős #859"
+    },
+    "manifest_claim": {
+      "ok": true,
+      "detail": "solved"
+    },
+    "manifest_vmode": {
+      "ok": true,
+      "detail": "lean"
+    },
+    "ai_disclosure": {
+      "ok": true,
+      "detail": "385 chars"
+    },
+    "literature_gate": {
+      "ok": true,
+      "detail": "GATE1_DECISION: PROCEED"
+    },
+    "submission_md": {
+      "ok": true,
+      "detail": "7828 chars, clean"
+    },
+    "mechanical_lean": {
+      "ok": true,
+      "detail": "check_lean.sh accepted Bounty.target"
+    },
+    "adversarial_blind_omp": {
+      "ok": true,
+      "detail": "PASS (0 open objections)"
+    },
+    "adversarial_blind_neon": {
+      "ok": true,
+      "detail": "PASS (0 open objections)"
+    },
+    "live_novelty": {
+      "ok": true,
+      "detail": "live page + 2026 registry checked (https://erdosproblemaday.com/problem/859): no blocking closure detected"
+    }
+  },
+  "failures": []
+}
