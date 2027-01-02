@@ -1,0 +1,161 @@
+{
+  "checked_at": "2027-01-02T16:49:38.761048+00:00",
+  "problem": 1013,
+  "verdict": "accepted",
+  "positive_control_passed": true,
+  "negative_controls_passed": true,
+  "independent_recomputation": true,
+  "self_test": {
+    "positive_controls": {
+      "C5": true,
+      "Grotzsch": true
+    },
+    "negative_controls": {
+      "G22_added_triangle_rejected": true,
+      "G22_deleted_vertex_4colorable_rejected": true,
+      "G22_corrupted_coloring_rejected": true,
+      "ramsey_h6_32_cannot_reach_43": true,
+      "ramsey_inflated_44_rejected": true,
+      "ramsey_lb_from_h6_32_k7": 41
+    },
+    "positive_control_passed": true,
+    "negative_controls_passed": true
+  },
+  "ramsey_table": {
+    "h6_input": 33,
+    "fixed_point_method_A": {
+      "6": 33,
+      "7": 43,
+      "8": 54,
+      "9": 66,
+      "10": 80,
+      "11": 95,
+      "12": 111
+    },
+    "claimed_table": {
+      "7": 43,
+      "8": 54,
+      "9": 66,
+      "10": 80,
+      "11": 95,
+      "12": 111
+    },
+    "exoo_goedgebeur_2019_baseline": {
+      "6": 32,
+      "7": 41,
+      "8": 51,
+      "9": 63,
+      "10": 76,
+      "11": 91,
+      "12": 107
+    },
+    "gains_over_eg2019": {
+      "7": 2,
+      "8": 3,
+      "9": 3,
+      "10": 4,
+      "11": 4,
+      "12": 4
+    },
+    "explicit_chain_method_B_ok": true,
+    "explicit_chain_log": [
+      "h3(7) >= h3(6) + 8 >= 33 + 8 = 41 (via R(3,8) <= 28)",
+      "h3(7) >= h3(6) + 9 >= 33 + 9 = 42 (via R(3,9) <= 36)",
+      "h3(7) >= h3(6) + 10 >= 33 + 10 = 43 (via R(3,10) <= 42)",
+      "h3(8) >= h3(7) + 10 >= 43 + 10 = 53 (via R(3,10) <= 42)",
+      "h3(8) >= h3(7) + 11 >= 43 + 11 = 54 (via R(3,11) <= 50)",
+      "h3(9) >= h3(8) + 11 >= 54 + 11 = 65 (via R(3,11) <= 50)",
+      "h3(9) >= h3(8) + 12 >= 54 + 12 = 66 (via R(3,12) <= 59)",
+      "h3(10) >= h3(9) + 12 >= 66 + 12 = 78 (via R(3,12) <= 59)",
+      "h3(10) >= h3(9) + 14 >= 66 + 14 = 80 (via R(3,14) <= 77)",
+      "h3(11) >= h3(10) + 14 >= 80 + 14 = 94 (via R(3,14) <= 77)",
+      "h3(11) >= h3(10) + 15 >= 80 + 15 = 95 (via R(3,15) <= 87)",
+      "h3(12) >= h3(11) + 15 >= 95 + 15 = 110 (via R(3,15) <= 87)",
+      "h3(12) >= h3(11) + 16 >= 95 + 16 = 111 (via R(3,16) <= 98)"
+    ],
+    "ok": true
+  },
+  "shearer_analysis": {
+    "ode_symbolic_zero": true,
+    "max_closed_form_err": 2.4695523404005826e-14,
+    "max_ode_numerical_err": 4.973799150320701e-12,
+    "min_tangent_gap": 0.0,
+    "log_bound_ok": true,
+    "neg_ode_detected": true,
+    "ok": true
+  },
+  "witnesses": [
+    {
+      "name": "C5",
+      "n": 5,
+      "m": 5,
+      "min_deg": 2,
+      "max_deg": 2,
+      "avg_deg": 2.0,
+      "triangles": 0,
+      "expected_chi": 3,
+      "prev_colorable_cadical": false,
+      "prev_colorable_glucose": false,
+      "k_coloring_verified": true,
+      "alpha": 2,
+      "shearer_lb": 1.931472,
+      "shearer_ok": true,
+      "nx_decoder_match": true,
+      "ok": true
+    },
+    {
+      "name": "Grotzsch_M_C5",
+      "n": 11,
+      "m": 20,
+      "min_deg": 3,
+      "max_deg": 5,
+      "avg_deg": 3.636364,
+      "triangles": 0,
+      "expected_chi": 4,
+      "prev_colorable_cadical": false,
+      "prev_colorable_glucose": false,
+      "k_coloring_verified": true,
+      "alpha": 5,
+      "shearer_lb": 3.257269,
+      "shearer_ok": true,
+      "nx_decoder_match": true,
+      "ok": true
+    },
+    {
+      "name": "G22_discovered",
+      "n": 22,
+      "m": 72,
+      "min_deg": 5,
+      "max_deg": 8,
+      "avg_deg": 6.545455,
+      "triangles": 0,
+      "expected_chi": 5,
+      "prev_colorable_cadical": false,
+      "prev_colorable_glucose": false,
+      "k_coloring_verified": true,
+      "alpha": 8,
+      "shearer_lb": 4.830342,
+      "shearer_ok": true,
+      "nx_decoder_match": true,
+      "ok": true
+    },
+    {
+      "name": "G25_Delta7_discovered",
+      "n": 25,
+      "m": 86,
+      "min_deg": 6,
+      "max_deg": 7,
+      "avg_deg": 6.88,
+      "triangles": 0,
+      "expected_chi": 5,
+      "prev_colorable_cadical": false,
+      "prev_colorable_glucose": false,
+      "k_coloring_verified": true,
+      "alpha": 8,
+      "shearer_lb": 5.342751,
+      "shearer_ok": true,
+      "nx_decoder_match": true,
+      "ok": true
+    }
+  ]
+}
