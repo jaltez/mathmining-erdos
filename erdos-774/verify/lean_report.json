@@ -1,0 +1,12 @@
+{
+  "verdict": "accepted",
+  "reason": "ok",
+  "theorem": "OMA.solution",
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "error_lines": [],
+  "log_tail": "'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
+}

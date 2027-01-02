@@ -1,0 +1,55 @@
+{
+  "checked_at": "2027-01-02T11:03:56.703842+00:00",
+  "problem_dir": "/mnt/w/pods/mathmining/problems/erdos-774",
+  "problem": 774,
+  "claim": "solved",
+  "bundle_sha256": "453487d19b6539068ee79be557722103d07b6e6fe2500339680574316aea58a9",
+  "verdict": "PASS",
+  "checks": {
+    "circuit_breaker": {
+      "ok": true,
+      "detail": "clear"
+    },
+    "manifest_problem": {
+      "ok": true,
+      "detail": "Erdős #774"
+    },
+    "manifest_claim": {
+      "ok": true,
+      "detail": "solved"
+    },
+    "manifest_vmode": {
+      "ok": true,
+      "detail": "lean"
+    },
+    "ai_disclosure": {
+      "ok": true,
+      "detail": "394 chars"
+    },
+    "literature_gate": {
+      "ok": true,
+      "detail": "GATE1_DECISION: PROCEED"
+    },
+    "submission_md": {
+      "ok": true,
+      "detail": "8539 chars, clean"
+    },
+    "mechanical_lean": {
+      "ok": true,
+      "detail": "check_lean.sh accepted OMA.solution"
+    },
+    "adversarial_blind_omp": {
+      "ok": true,
+      "detail": "PASS (0 open objections)"
+    },
+    "adversarial_blind_neon": {
+      "ok": true,
+      "detail": "PASS (0 open objections)"
+    },
+    "live_novelty": {
+      "ok": true,
+      "detail": "live page + 2026 registry checked (https://erdosproblemaday.com/problem/774): no blocking closure detected"
+    }
+  },
+  "failures": []
+}

@@ -1,0 +1,83 @@
+{
+  "E": [
+    3,
+    9,
+    27,
+    81,
+    243,
+    4,
+    11,
+    30,
+    85,
+    248,
+    5,
+    13,
+    33,
+    89,
+    253
+  ],
+  "alpha_E": 8,
+  "extraction_ratio_exact": "1/2",
+  "extraction_ratio_float": 0.5,
+  "worst_mask_size": 12,
+  "extraction_ok_half": true,
+  "number_of_dissociated_8_subsets": 5,
+  "dissociated_8_subsets": [
+    [
+      27,
+      81,
+      243,
+      4,
+      11,
+      248,
+      89,
+      253
+    ],
+    [
+      81,
+      243,
+      4,
+      11,
+      30,
+      248,
+      89,
+      253
+    ],
+    [
+      27,
+      81,
+      243,
+      11,
+      85,
+      248,
+      89,
+      253
+    ],
+    [
+      81,
+      243,
+      11,
+      30,
+      85,
+      248,
+      89,
+      253
+    ],
+    [
+      81,
+      243,
+      11,
+      85,
+      248,
+      33,
+      89,
+      253
+    ]
+  ],
+  "two_colour_possible": false,
+  "chi_d_E": 3,
+  "column_partition_dissociated": true,
+  "positive_control_dissociated": true,
+  "negative_control_rejected": true,
+  "verdict": "accepted"
+}
